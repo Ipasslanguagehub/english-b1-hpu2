@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B1 English Practice</title>
+<meta name="claude:search" content="A student practice app for English at CEFR B1 level with reading, listening, grammar, vocabulary and writing exercises. Students pick a skill, open a lesson, answer multiple-choice, true/false and gap-fill questions and get instant feedback and a score. It looks like a school exercise notebook with blue ink and yellow highlighter. Also called an English workbook, quiz app or self-study practice site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: friendly, clear, calm for self-study
+   IDEA a school exercise notebook: ruled paper, blue pen ink, yellow highlighter, red marking pen
+   PICTURE the working exercise itself, open at the top, with skill tabs like notebook index tabs
+   COLOUR white paper, ink blue #1f3fbf dominant, highlighter yellow #ffe14d support, marking red #d42f2f and tick green for feedback
+   TYPE Lexend 700 + Lexend 400 (made for easy reading)
+   LAYOUT laptop: lesson list column left, exercise page right; phone: tabs, lesson chips, exercise */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1530);--paper:light-dark(#ffffff,#141b3a);--ink:light-dark(#141a33,#eef1ff);--blue:light-dark(#1f3fbf,#8ea2ff);--blue2:light-dark(#e8ecff,#1c2550);--hi:light-dark(#ffe14d,#e8c62a);--hiInk:#1a1600;--red:light-dark(#c62828,#ff8a80);--redBg:light-dark(#fdecec,#3a1820);--grn:light-dark(#1b7a3a,#7fe0a0);--grnBg:light-dark(#e7f6ec,#12301f);--rule:light-dark(#dfe5fb,#26305c);--mute:light-dark(#4a5275,#aeb6dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+header{background:var(--blue);color:#fff;padding:22px max(4vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.sub{margin:6px 0 0;opacity:.9;font-size:15px}
+.tot{background:var(--hi);color:var(--hiInk);border-radius:10px;padding:8px 14px;font-size:15px;white-space:nowrap}
+.tot b{font-size:20px}
+nav.tabs{display:flex;gap:6px;max-width:1240px;margin:18px auto 0;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:12px 12px 0 0;padding:10px 18px 12px;min-height:44px;cursor:pointer;text-align:left;line-height:1.2}
+.tab small{display:block;font-size:13px;opacity:.85}
+.tab:hover{background:rgba(255,255,255,.24)}
+.tab[aria-selected=true]{background:var(--bg);color:var(--blue);font-weight:700}
+.tab:focus-visible,.btn:focus-visible,.les:focus-visible,.opt:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start}
+aside h2{font-size:15px;color:var(--mute);margin:0 0 10px;font-weight:500}
+.list{display:grid;gap:8px}
+.les{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;border:1.5px solid var(--rule);background:var(--paper);border-radius:12px;padding:12px 14px;min-height:44px;cursor:pointer;text-align:left}
+.les:hover{border-color:var(--blue)}
+.les[aria-current=true]{border-color:var(--blue);background:var(--blue2)}
+.les .badge{flex:none;font-size:13px;border-radius:99px;padding:2px 9px;background:var(--rule);white-space:nowrap}
+.les .badge.done{background:var(--grnBg);color:var(--grn)}
+.page{background:var(--paper);border:1.5px solid var(--rule);border-radius:16px;padding:clamp(18px,3vw,36px);background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-position:0 18px;position:relative}
+.page::before{content:"";position:absolute;top:0;bottom:0;left:clamp(10px,1.6vw,20px);border-left:2px solid color-mix(in srgb,var(--red) 35%,transparent)}
+.page>*{position:relative}
+.kind{display:inline-block;background:var(--hi);color:var(--hiInk);padding:1px 10px;border-radius:4px;font-size:14px;font-weight:500}
+h2.title{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:10px 0 6px;color:var(--blue)}
+.intro{color:var(--mute);margin:0 0 18px}
+.text{background:var(--bg);border-radius:12px;padding:16px 18px;margin:0 0 22px;border:1px solid var(--rule)}
+.text p{margin:0 0 10px}.text p:last-child{margin:0}
+.listen{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.btn{border:2px solid var(--blue);background:var(--blue);color:#fff;border-radius:10px;padding:9px 18px;min-height:44px;cursor:pointer;font-weight:500}
+:root[data-theme=dark] .btn,.btn{color:light-dark(#fff,#0f1530)}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn:hover{filter:brightness(1.08)}
+details.script{margin:0 0 22px}
+details.script summary{cursor:pointer;color:var(--blue);min-height:32px}
+ol.qs{list-style:none;padding:0;margin:0;display:grid;gap:18px;counter-reset:q}
+ol.qs>li{counter-increment:q;padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--rule)}
+.qt{margin:0 0 10px;font-weight:500}
+.qt::before{content:counter(q) ". ";color:var(--blue);font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid var(--rule);background:var(--paper);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--blue)}
+.opt[aria-pressed=true]{border-color:var(--blue);background:var(--blue2);font-weight:500}
+.opt.ok{border-color:var(--grn);background:var(--grnBg);color:var(--grn)}
+.opt.bad{border-color:var(--red);background:var(--redBg);color:var(--red)}
+input.gap{border:0;border-bottom:2px solid var(--blue);background:transparent;padding:4px 6px;min-height:40px;width:min(14em,100%);font-size:16px}
+input.gap:focus{outline:none;background:var(--blue2)}
+input.gap.ok{border-color:var(--grn);color:var(--grn)}
+input.gap.bad{border-color:var(--red);color:var(--red)}
+.fb{margin:10px 0 0;font-size:15px;display:none}
+.fb.show{display:block}
+.fb.ok{color:var(--grn)}.fb.bad{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:24px}
+.score{font-size:18px;font-weight:700;color:var(--blue)}
+.score mark{background:var(--hi);color:var(--hiInk);padding:0 6px;border-radius:4px}
+textarea{width:100%;min-height:220px;border:1.5px solid var(--rule);border-radius:12px;padding:12px 14px;background:var(--bg);font-size:16px;line-height:1.6;resize:vertical}
+textarea:focus{outline:2px solid var(--blue)}
+.wc{font-size:15px;color:var(--mute);margin:6px 0 16px}
+.wc b.ok{color:var(--grn)}.wc b.bad{color:var(--red)}
+.check{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:6px}
+.check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:32px}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue);flex:none}
+.wordbank{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.wordbank span{background:var(--hi);color:var(--hiInk);border-radius:6px;padding:2px 10px;font-size:15px}
+.note{font-size:13px;color:var(--mute);margin:18px 0 0}
+#login{position:fixed;inset:0;z-index:10;background:var(--blue);display:grid;place-items:center;padding:16px;overflow:auto}
+#login[hidden]{display:none}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:clamp(22px,4vw,36px);width:min(420px,100%);background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-position:0 18px}
+.card h2{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;color:var(--blue)}
+.card label{display:block;font-weight:500;margin:16px 0 4px}
+.card input{width:100%;font-size:16px;border:1.5px solid var(--rule);border-radius:10px;padding:10px 12px;min-height:44px;background:var(--bg)}
+.card input:focus{outline:2px solid var(--blue)}
+.card .btn{width:100%;margin-top:20px}
+.err{color:var(--red);min-height:1.6em;margin:10px 0 0;font-size:15px}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.out{border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:10px;padding:6px 14px;min-height:44px;cursor:pointer}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13px;color:var(--mute)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:16px}.list{display:flex;overflow-x:auto;padding-bottom:4px}.les{flex:none;width:auto;max-width:260px}aside h2{display:none}}
+@media(prefers-reduced-motion:no-preference){.page{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <form class="card" id="loginForm" autocomplete="off">
+    <h2>B1 English Practice</h2>
+    <p class="intro">Log in to start practising. Đăng nhập để bắt đầu.</p>
+    <label for="lgName">Your name</label>
+    <input id="lgName" maxlength="40" required placeholder="e.g. Nguyen Van An">
+    <label for="lgPass">Class password</label>
+    <input id="lgPass" type="password" required>
+    <button class="btn" type="submit">Log in</button>
+    <p class="err" id="lgErr" role="alert"></p>
+  </form>
+</div>
+<header>
+  <div class="top">
+    <div>
+      <h1>B1 English Practice</h1>
+      <p class="sub">Choose a skill, open a lesson and check your answers. Chọn kỹ năng và luyện tập.</p>
+    </div>
+    <div class="who"><span id="hello"></span><div class="tot" id="tot">Lessons done: <b>0</b></div><button class="out" id="logout">Log out</button></div>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Skills"></nav>
+</header>
+<main>
+  <aside>
+    <h2 id="listHead">Lessons</h2>
+    <div class="list" id="list"></div>
+  </aside>
+  <section class="page" id="page" aria-live="polite"></section>
+</main>
+<footer>Lessons marked "Sample" are example exercises; your teacher will add the course materials here. Your scores are saved on this device, under your name.</footer>
+<script>
+{
+/* ===== CONTENT: add teacher materials here. One object per lesson. =====
+   skill: reading | listening | grammar | vocabulary | writing
+   question types: mcq {q, options[], answer:index, explain}
+                   tf  {q, answer:true|false, explain}
+                   gap {q with ___ , answer:[accepted strings], explain}
+   reading: text (paragraphs separated by blank lines)
+   listening: script (read aloud by the browser voice) and optional audio (mp3 data/URL)
+   writing: prompt, minWords, maxWords, words[] (useful words), checklist[], model */
+const SKILLS=[
+ {id:'reading',name:'Reading',vi:'Đọc hiểu'},
+ {id:'listening',name:'Listening',vi:'Nghe hiểu'},
+ {id:'grammar',name:'Grammar',vi:'Ngữ pháp'},
+ {id:'vocabulary',name:'Vocabulary',vi:'Từ vựng'},
+ {id:'writing',name:'Writing',vi:'Viết'}
+];
+const LESSONS=[
+ {id:'reading-1',skill:'reading',sample:true,title:'A new job in the city',intro:'Read the email and answer the questions.',
+  text:`Hi Lan,
+
+I hope you're well! I've got some news: I started my new job at a travel company in Hanoi last Monday. The office is near Hoan Kiem Lake, so I can walk there during my lunch break.
+
+The work is harder than I expected. I answer emails from customers all day and I have to speak English on the phone, which made me nervous at first. My manager is very kind, though, and she says my English is improving quickly.
+
+The only problem is the traffic. It takes me almost an hour to get to work by bus, so I'm thinking of buying a motorbike next month. Would you like to meet for coffee on Saturday? I'd love to hear about your studies.
+
+Best wishes,
+Minh`,
+  questions:[
+   {type:'mcq',q:'Why did Minh write to Lan?',options:['To ask for help with a job application','To share news and suggest meeting','To complain about the manager'],answer:1,explain:'Minh tells Lan about the new job and invites her for coffee.'},
+   {type:'tf',q:'Minh found speaking English on the phone easy from the start.',answer:false,explain:'It "made me nervous at first".'},
+   {type:'mcq',q:'What does Minh say about the manager?',options:['She is strict','She is often late','She is kind and encouraging'],answer:2,explain:'"My manager is very kind… my English is improving quickly."'},
+   {type:'gap',q:'Minh travels to work by ___ at the moment.',answer:['bus','a bus'],explain:'"It takes me almost an hour to get to work by bus."'},
+   {type:'tf',q:'Minh plans to buy a motorbike.',answer:true,explain:'"I\'m thinking of buying a motorbike next month."'}
+  ]},
+ {id:'reading-2',skill:'reading',sample:true,title:'Notice: Library opening hours',intro:'Read the notice and answer the questions.',
+  text:`UNIVERSITY LIBRARY: NEW OPENING HOURS
+
+From 1 March, the library will open from 7:30 to 21:00, Monday to Friday, and from 8:00 to 17:00 on Saturdays. The library will be closed on Sundays.
+
+Students can borrow up to five books for two weeks. Please bring your student card every time you visit. Group study rooms must be booked at the front desk at least one day in advance.`,
+  questions:[
+   {type:'mcq',q:'When can students use the library on Saturday?',options:['7:30 to 21:00','8:00 to 17:00','It is closed'],answer:1,explain:'Saturdays: 8:00 to 17:00.'},
+   {type:'gap',q:'Students can borrow books for ___ weeks.',answer:['two','2'],explain:'"up to five books for two weeks".'},
+   {type:'tf',q:'You can book a group study room on the same day.',answer:false,explain:'Rooms must be booked "at least one day in advance".'}
+  ]},
+ {id:'listening-1',skill:'listening',sample:true,title:'Booking a table',intro:'Press Play and listen to the phone call. You can listen twice. Then answer the questions.',
+  script:`Good afternoon, Green Garden Restaurant. How can I help you? Hello, I'd like to book a table for Friday evening, please. Certainly. For how many people? There will be six of us. And what time would you like? Around seven thirty. I'm sorry, we're full at seven thirty, but we have a table at eight o'clock. That's fine. Can I have your name, please? Yes, it's Nguyen, N G U Y E N. Thank you, Mr Nguyen. See you on Friday at eight.`,
+  questions:[
+   {type:'mcq',q:'Which day is the booking for?',options:['Thursday','Friday','Saturday'],answer:1,explain:'"I\'d like to book a table for Friday evening."'},
+   {type:'gap',q:'The table is for ___ people.',answer:['six','6'],explain:'"There will be six of us."'},
+   {type:'mcq',q:'What time is the booking?',options:['7:00','7:30','8:00'],answer:2,explain:'7:30 was full, so they booked 8:00.'},
+   {type:'tf',q:'The customer spells his name.',answer:true,explain:'"Nguyen, N G U Y E N."'}
+  ]},
+ {id:'grammar-1',skill:'grammar',sample:true,title:'Present perfect or past simple?',intro:'Choose the correct form. Remember: past simple for finished time (yesterday, in 2020), present perfect for experience or unfinished time (ever, already, since).',
+  questions:[
+   {type:'mcq',q:'I ___ to Da Nang three times.',options:['have been','went','was going'],answer:0,explain:'Life experience with no finished time: present perfect.'},
+   {type:'mcq',q:'She ___ her degree in 2023.',options:['has finished','finished','has been finishing'],answer:1,explain:'"In 2023" is finished time: past simple.'},
+   {type:'mcq',q:'We ___ here since January.',options:['lived','are living','have lived'],answer:2,explain:'"Since" + unfinished time: present perfect.'},
+   {type:'gap',q:'Have you ever ___ (eat) durian?',answer:['eaten'],explain:'Present perfect = have + past participle: eaten.'},
+   {type:'gap',q:'Yesterday I ___ (meet) my old teacher.',answer:['met'],explain:'Yesterday = finished time, past simple: met.'}
+  ]},
+ {id:'grammar-2',skill:'grammar',sample:true,title:'First conditional',intro:'Complete the sentences. Form: If + present simple, will + verb.',
+  questions:[
+   {type:'gap',q:'If it rains tomorrow, we ___ (stay) at home.',answer:["will stay","'ll stay"],explain:'Result clause: will + verb.'},
+   {type:'gap',q:'If you ___ (study) hard, you will pass the exam.',answer:['study'],explain:'If-clause uses present simple, not will.'},
+   {type:'mcq',q:'I\'ll call you if I ___ time.',options:['will have','have','had'],answer:1,explain:'Present simple after "if".'}
+  ]},
+ {id:'vocab-1',skill:'vocabulary',sample:true,title:'Travel and transport',intro:'Choose the best word for each gap.',
+  questions:[
+   {type:'mcq',q:'The train was ___ because of the bad weather.',options:['delayed','cancelled out','late on'],answer:0,explain:'"Delayed" = later than planned.'},
+   {type:'mcq',q:'Please show your ___ before you get on the plane.',options:['ticket office','boarding pass','luggage'],answer:1,explain:'A boarding pass lets you get on the plane.'},
+   {type:'gap',q:'I always book a hotel room in ___ when I travel in summer. (= before)',answer:['advance'],explain:'"In advance" = before the time.'},
+   {type:'mcq',q:'How much is a ___ ticket? I\'m coming back tonight.',options:['single','return','one-way'],answer:1,explain:'A return ticket takes you there and back.'}
+  ]},
+ {id:'vocab-2',skill:'vocabulary',sample:true,title:'Phrasal verbs: everyday life',intro:'Choose the phrasal verb with the right meaning.',
+  questions:[
+   {type:'mcq',q:'Could you ___ the music? I\'m trying to sleep.',options:['turn down','turn up','turn on'],answer:0,explain:'"Turn down" = make quieter.'},
+   {type:'mcq',q:'I need to ___ this word in the dictionary.',options:['look after','look up','look for'],answer:1,explain:'"Look up" = find information.'},
+   {type:'mcq',q:'He ___ smoking last year. Good for him!',options:['gave up','gave in','gave out'],answer:0,explain:'"Give up" = stop doing something.'}
+  ]},
+ {id:'writing-1',skill:'writing',sample:true,title:'An email to a friend',
+  prompt:'You have just moved to a new flat. Write an email to your English-speaking friend. Say where the flat is, describe it, and invite your friend to visit.',
+  minWords:100,maxWords:120,
+  words:['located','spacious','neighbourhood','convenient','furnished','I can\'t wait to'],
+  checklist:['I start with a greeting (Hi / Dear …)','I say where the flat is','I describe the flat (rooms, size, what I like)','I invite my friend and suggest a time','I finish with a closing (Best wishes / See you soon)','I checked my verb tenses and spelling'],
+  model:`Hi Sam,
+
+Guess what? I've finally moved into my new flat! It's located in Xuan Hoa, only ten minutes from my university, so it's really convenient.
+
+The flat isn't very big, but it's bright and comfortable. There's a living room with a big window, a small kitchen and a bedroom with a balcony. My favourite thing is the balcony because I can see the mountains from there. The neighbourhood is quiet and there's a nice market nearby.
+
+Why don't you come and visit next weekend? We could cook dinner together and go for a walk around the lake. Let me know if Saturday works for you.
+
+Best wishes,
+Hoa`}
+];
+/* ===== END CONTENT ===== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paras=t=>t.split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
+/* Class password is stored only as a SHA-256 hash. To change it, replace PASS_HASH. */
+const PASS_HASH='b7bc71c1e38ea5a90a2ce2a4e7d8a2d772ae5c635e0cac9819e46fb62c0513f6';
+const UKEY='b1hpu2.user';
+let user='';try{user=localStorage.getItem(UKEY)||''}catch(e){}
+let KEY='',prog={};
+function loadProg(){KEY='b1hpu2.progress.v1.'+user.toLowerCase();prog={};try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
+let skill='reading',cur=null,picks={};
+const norm=s=>String(s).trim().toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').replace(/[.!?]$/,'');
+
+function badge(l){const p=prog[l.id];if(!p)return l.sample?'<span class="badge">Sample</span>':'<span class="badge">New</span>';
+ return l.skill==='writing'?'<span class="badge done">Written</span>':`<span class="badge done">${p.score}/${p.total}</span>`}
+function renderTotals(){$('#tot').innerHTML=`Lessons done: <b>${Object.keys(prog).filter(k=>LESSONS.some(l=>l.id===k)).length}</b> / ${LESSONS.length}`}
+function renderTabs(){$('#tabs').innerHTML=SKILLS.map(s=>`<button class="tab" role="tab" id="tab-${s.id}" aria-selected="${s.id===skill}" data-s="${s.id}">${s.name}<small>${s.vi}</small></button>`).join('')}
+function renderList(){const ls=LESSONS.filter(l=>l.skill===skill);
+ $('#list').innerHTML=ls.length?ls.map(l=>`<button class="les" data-l="${l.id}" aria-current="${cur&&cur.id===l.id}"><span>${esc(l.title)}</span>${badge(l)}</button>`).join(''):'<p class="intro">No lessons yet for this skill.</p>'}
+
+function qHtml(q,i){
+ if(q.type==='gap'){const parts=esc(q.q).split('___');
+  return `<li><p class="qt">${parts[0]}<input class="gap" id="g${i}" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${i+1}">${parts[1]||''}</p><p class="fb" id="fb${i}"></p></li>`}
+ const opts=q.type==='tf'?['True','False']:q.options;
+ return `<li><p class="qt">${esc(q.q)}</p><div class="opts">${opts.map((o,j)=>`<button class="opt" data-i="${i}" data-j="${j}" aria-pressed="false">${esc(o)}</button>`).join('')}</div><p class="fb" id="fb${i}"></p></li>`}
+
+function renderLesson(){
+ const l=cur,pg=$('#page');picks={};
+ if(!l){pg.innerHTML='<p class="intro">Choose a lesson.</p>';return}
+ const sk=SKILLS.find(s=>s.id===l.skill);
+ let h=`<span class="kind">${sk.name} · B1</span><h2 class="title">${esc(l.title)}</h2>`;
+ if(l.skill==='writing'){
+  h+=`<div class="text"><p><b>Task:</b> ${esc(l.prompt)}</p><p>Write ${l.minWords}–${l.maxWords} words.</p></div>`;
+  if(l.words&&l.words.length)h+=`<p class="intro">Useful words:</p><div class="wordbank">${l.words.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;
+  h+=`<label for="essay" class="intro" style="display:block">Your answer</label><textarea id="essay" placeholder="Start writing here…">${esc((prog[l.id]&&prog[l.id].text)||'')}</textarea><p class="wc" id="wc"></p>`;
+  h+=`<p class="intro">Before you finish, check:</p><ul class="check">${l.checklist.map((c,i)=>`<li><label><input type="checkbox" id="c${i}">${esc(c)}</label></li>`).join('')}</ul>`;
+  h+=`<div class="bar"><button class="btn" id="saveW">Save my writing</button><button class="btn ghost" id="showM">Show model answer</button><span class="score" id="wmsg"></span></div><div id="model" hidden><div class="text" style="margin-top:18px">${paras(l.model)}</div></div>`;
+ }else{
+  if(l.intro)h+=`<p class="intro">${esc(l.intro)}</p>`;
+  if(l.text)h+=`<div class="text">${paras(l.text)}</div>`;
+  if(l.skill==='listening'){
+   h+=`<div class="listen">${l.audio?`<audio controls src="${esc(l.audio)}"></audio>`:`<button class="btn" id="play">▶ Play</button><button class="btn ghost" id="slow">Play slowly</button><button class="btn ghost" id="stop">Stop</button>`}</div>`;
+   h+=`<details class="script"><summary>Show transcript (after you answer)</summary><div class="text" style="margin-top:10px">${paras(l.script)}</div></details>`;
+  }
+  h+=`<ol class="qs">${l.questions.map(qHtml).join('')}</ol><div class="bar"><button class="btn" id="check">Check answers</button><button class="btn ghost" id="reset">Try again</button><span class="score" id="score"></span></div>`;
+ }
+ if(l.sample)h+=`<p class="note">Sample exercise. Your teacher will replace it with course material.</p>`;
+ pg.innerHTML=h;
+ if(l.skill==='writing'){updateWc()}
+}
+function updateWc(){const t=$('#essay');if(!t)return;const n=(t.value.match(/\b[\w'’-]+\b/g)||[]).length;const l=cur;
+ const ok=n>=l.minWords&&n<=l.maxWords;$('#wc').innerHTML=`Words: <b class="${n?ok?'ok':'bad':''}">${n}</b> (aim for ${l.minWords}–${l.maxWords})`}
+
+function check(){const l=cur;let s=0;
+ l.questions.forEach((q,i)=>{let ok;const fb=$('#fb'+i);
+  if(q.type==='gap'){const inp=$('#g'+i);ok=q.answer.some(a=>norm(a)===norm(inp.value));inp.classList.toggle('ok',ok);inp.classList.toggle('bad',!ok)}
+  else{const want=q.type==='tf'?(q.answer?0:1):q.answer;ok=picks[i]===want;
+   document.querySelectorAll(`.opt[data-i="${i}"]`).forEach(b=>{const j=+b.dataset.j;b.classList.toggle('ok',j===want);b.classList.toggle('bad',j===picks[i]&&!ok)})}
+  if(ok)s++;
+  const right=q.type==='gap'?q.answer[0]:q.type==='tf'?(q.answer?'True':'False'):q.options[q.answer];
+  fb.className='fb show '+(ok?'ok':'bad');fb.textContent=(ok?'Correct! ':'Answer: '+right+'. ')+(q.explain||'')});
+ const t=l.questions.length;const best=prog[l.id]?Math.max(prog[l.id].score,s):s;
+ prog[l.id]={score:best,total:t};save();
+ $('#score').innerHTML=`Score: <mark>${s} / ${t}</mark>${s===t?' Excellent!':s>=t*.6?' Good work!':' Keep practising!'}`;
+ renderList();renderTotals()}
+
+function speak(rate){try{const sy=window.speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(cur.script);u.lang='en-GB';u.rate=rate;
+ const v=sy.getVoices().find(v=>/^en(-|_)(GB|US)/i.test(v.lang));if(v)u.voice=v;sy.speak(u)}catch(e){const b=$('#play');if(b)b.textContent='Audio not available on this device'}}
+
+function go(id){const l=LESSONS.find(x=>x.id===id);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+ if(l){cur=l;skill=l.skill}else{cur=LESSONS.find(x=>x.skill===skill)||null}
+ renderTabs();renderList();renderLesson()}
+function route(){const h=location.hash.slice(1);if(SKILLS.some(s=>s.id===h)){skill=h;go(null)}else go(h||'reading-1')}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.s){skill=t.dataset.s;const first=LESSONS.find(x=>x.skill===skill);location.hash=first?first.id:skill;return}
+ if(t.dataset.l){location.hash=t.dataset.l;if(innerWidth<820)$('#page').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(t.classList.contains('opt')){const i=+t.dataset.i;picks[i]=+t.dataset.j;document.querySelectorAll(`.opt[data-i="${i}"]`).forEach(b=>{b.setAttribute('aria-pressed',b===t);b.classList.remove('ok','bad')});return}
+ if(t.id==='check')check();
+ if(t.id==='reset')renderLesson();
+ if(t.id==='play')speak(.95);
+ if(t.id==='slow')speak(.7);
+ if(t.id==='stop'){try{speechSynthesis.cancel()}catch(e){}}
+ if(t.id==='saveW'){prog[cur.id]={text:$('#essay').value,score:0,total:0};save();$('#wmsg').textContent='Saved in this browser.';renderList();renderTotals()}
+ if(t.id==='showM'){const m=$('#model');m.hidden=!m.hidden;t.textContent=m.hidden?'Show model answer':'Hide model answer'}
+});
+document.addEventListener('input',e=>{if(e.target.id==='essay')updateWc()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('gap')){e.preventDefault();const n=document.querySelector(`#g${+e.target.dataset.i+1}`);n?n.focus():check()}});
+addEventListener('hashchange',route);
+function start(){loadProg();$('#login').hidden=true;$('#hello').textContent='Hi, '+user;renderTotals();route()}
+function showLogin(){$('#login').hidden=false;$('#lgPass').value='';$('#lgName').focus()}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#lgName').value.trim().replace(/\s+/g,' ');
+ if(!n){$('#lgErr').textContent='Please type your name.';return}
+ let ok=false;try{ok=(await sha($('#lgPass').value.trim()))===PASS_HASH}catch(err){$('#lgErr').textContent='Please open this page over https.';return}
+ if(!ok){$('#lgErr').textContent='Wrong password. Ask your teacher. Sai mật khẩu.';return}
+ user=n;try{localStorage.setItem(UKEY,user)}catch(err){}$('#lgErr').textContent='';start()});
+$('#logout').addEventListener('click',()=>{user='';try{localStorage.removeItem(UKEY)}catch(e){}showLogin()});
+if(user)start();else{showLogin();route()}
+}
+</script>
+</body>
+</html>
