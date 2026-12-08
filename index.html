@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>B1 English Practice</title>
-<meta name="claude:search" content="A student practice app for English at CEFR B1 level with reading, listening, grammar, vocabulary and writing exercises. Students pick a skill, open a lesson, answer multiple-choice, true/false and gap-fill questions and get instant feedback and a score. It looks like a school exercise notebook with blue ink and yellow highlighter. Also called an English workbook, quiz app or self-study practice site.">
+<meta name="claude:search" content="A student practice app for English at CEFR B1 level with reading, listening, grammar, vocabulary, speaking and writing exercises. Speaking topics have a cue card, a preparation and speaking timer and a record-yourself button. Students pick a skill, open a lesson, answer multiple-choice, true/false and gap-fill questions and get instant feedback and a score. It looks like a school exercise notebook with blue ink and yellow highlighter. Also called an English workbook, quiz app or self-study practice site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +96,21 @@ textarea:focus{outline:2px solid var(--blue)}
 .err{color:var(--red);min-height:1.6em;margin:10px 0 0;font-size:15px}
 .who{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .out{border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:10px;padding:6px 14px;min-height:44px;cursor:pointer}
+.spk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.cue{background:var(--bg);border:2px solid var(--blue);border-radius:14px;padding:18px 20px}
+.cue h3{margin:0 0 8px;font-size:17px;color:var(--blue)}
+.cue ul{margin:0;padding-left:1.2em}.cue li{margin:4px 0}
+.clock{background:var(--blue);color:#fff;border-radius:14px;padding:16px 18px;text-align:center}
+.clock .t{font-size:clamp(44px,7vw,64px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.clock .ph{font-size:15px;opacity:.9;margin:6px 0 12px}
+.clock .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.clock .btn{background:#fff;color:#1f3fbf;border-color:#fff}
+.clock .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.clock.up{background:var(--red)}
+.rec{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+.rec audio{max-width:100%}
+.les small{display:block;font-size:13px;color:var(--mute)}
+@media(max-width:820px){.spk{grid-template-columns:minmax(0,1fr)}}
 footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13px;color:var(--mute)}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:16px}.list{display:flex;overflow-x:auto;padding-bottom:4px}.les{flex:none;width:auto;max-width:260px}aside h2{display:none}}
 @media(prefers-reduced-motion:no-preference){.page{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
@@ -141,12 +156,14 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13p
                    gap {q with ___ , answer:[accepted strings], explain}
    reading: text (paragraphs separated by blank lines)
    listening: script (read aloud by the browser voice) and optional audio (mp3 data/URL)
+   speaking: part, theme, themeNo, title, points[] (You should say), source, prep and talk seconds
    writing: prompt, minWords, maxWords, words[] (useful words), checklist[], model */
 const SKILLS=[
  {id:'reading',name:'Reading',vi:'Đọc hiểu'},
  {id:'listening',name:'Listening',vi:'Nghe hiểu'},
  {id:'grammar',name:'Grammar',vi:'Ngữ pháp'},
  {id:'vocabulary',name:'Vocabulary',vi:'Từ vựng'},
+ {id:'speaking',name:'Speaking',vi:'Nói'},
  {id:'writing',name:'Writing',vi:'Viết'}
 ];
 const LESSONS=[
@@ -214,6 +231,21 @@ Students can borrow up to five books for two weeks. Please bring your student ca
    {type:'mcq',q:'I need to ___ this word in the dictionary.',options:['look after','look up','look for'],answer:1,explain:'"Look up" = find information.'},
    {type:'mcq',q:'He ___ smoking last year. Good for him!',options:['gave up','gave in','gave out'],answer:0,explain:'"Give up" = stop doing something.'}
   ]},
+ {id:'speaking-1',skill:'speaking',part:'Part 2',theme:"Personal Experiences & Special Occasions",themeNo:1,title:"Topic 1. Describe a memorable party you attended.",points:["What kind of event/party it was", "Where it took place", "What food or music there were"],source:"Test 07",prep:60,talk:180},
+ {id:'speaking-2',skill:'speaking',part:'Part 2',theme:"Personal Experiences & Special Occasions",themeNo:1,title:"Topic 2. Describe a new skill/ subject you have learned recently.",points:["What skill/ subject it was", "Where you learned it", "What difficulties you had while learning"],source:"Test 11",prep:60,talk:180},
+ {id:'speaking-3',skill:'speaking',part:'Part 2',theme:"Personal Experiences & Special Occasions",themeNo:1,title:"Topic 3. Describe an important life decision you made.",points:["What decision it was", "When you made this decision", "Who you asked for advice"],source:"Test 15",prep:60,talk:180},
+ {id:'speaking-4',skill:'speaking',part:'Part 2',theme:"Travel, Places & Accommodation",themeNo:2,title:"Topic 4. Describe a trip that you plan to take in the future.",points:["Where you want to travel to", "Who you intend to go with", "What activities you hope to do there"],source:"Test 04",prep:60,talk:180},
+ {id:'speaking-5',skill:'speaking',part:'Part 2',theme:"Festivals & Holidays",themeNo:3,title:"Topic 5. Describe a festival or celebration in your country.",points:["What the festival/celebration is", "When it is celebrated", "What activities people usually do during this event"],source:"Test 01",prep:60,talk:180},
+ {id:'speaking-6',skill:'speaking',part:'Part 2',theme:"Festivals & Holidays",themeNo:3,title:"Topic 6. Describe an important national holiday in your country.",points:["What holiday it is", "When it takes place", "What special traditions/ food there are on this day"],source:"Test 12",prep:60,talk:180},
+ {id:'speaking-7',skill:'speaking',part:'Part 2',theme:"Education & Careers",themeNo:4,title:"Topic 7. Describe your dream job in the future.",points:["What job you would like to do", "What skills you need for this job", "Where you would like to work"],source:"Test 03",prep:60,talk:180},
+ {id:'speaking-8',skill:'speaking',part:'Part 2',theme:"Education & Careers",themeNo:4,title:"Topic 8. Describe an office/ classroom/ or workplace you are familiar with.",points:["Where the building or room is located", "What facilities and equipment it has", "What you often do in that place"],source:"Test 09",prep:60,talk:180},
+ {id:'speaking-9',skill:'speaking',part:'Part 2',theme:"Education & Careers",themeNo:4,title:"Topic 9. Describe a person whose career or working life you admire.",points:["Who the person is", "What their typical working day is like", "What achievements they have made"],source:"Test 13",prep:60,talk:180},
+ {id:'speaking-10',skill:'speaking',part:'Part 2',theme:"Technology & Inventions",themeNo:5,title:"Topic 10. Describe a technology device that you use every day.",points:["What the device is", "When you bought it", "Who gave it to you"],source:"Test 02",prep:60,talk:180},
+ {id:'speaking-11',skill:'speaking',part:'Part 2',theme:"Technology & Inventions",themeNo:5,title:"Topic 11. Describe a useful website or mobile app that you often use.",points:["What website or mobile app it is", "How often you visit or use it", "What you use it for"],source:"Test 06",prep:60,talk:180},
+ {id:'speaking-12',skill:'speaking',part:'Part 2',theme:"Technology & Inventions",themeNo:5,title:"Topic 12. Describe a famous invention that has changed human life.",points:["What the invention is", "Who invented it", "How people use it in everyday life"],source:"Test 08",prep:60,talk:180},
+ {id:'speaking-13',skill:'speaking',part:'Part 2',theme:"Shopping & Personal Interests",themeNo:6,title:"Topic 13. Describe a time when you bought something online.",points:["What product you ordered", "Which website you used to buy it", "How long it took to arrive"],source:"Test 10",prep:60,talk:180},
+ {id:'speaking-14',skill:'speaking',part:'Part 2',theme:"Environment",themeNo:7,title:"Topic 14. Describe an environmental problem in your local area.",points:["What the environmental problem is", "Where it happens", "How it affects local people's health"],source:"Test 05",prep:60,talk:180},
+ {id:'speaking-15',skill:'speaking',part:'Part 2',theme:"Environment",themeNo:7,title:"Topic 15. Describe an environmental project/ campaign you know.",points:["What the project or campaign is", "Where it takes place", "What actions the volunteers take"],source:"Test 14",prep:60,talk:180},
  {id:'writing-1',skill:'writing',sample:true,title:'An email to a friend',
   prompt:'You have just moved to a new flat. Write an email to your English-speaking friend. Say where the flat is, describe it, and invite your friend to visit.',
   minWords:100,maxWords:120,
@@ -246,12 +278,12 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
 let skill='reading',cur=null,picks={};
 const norm=s=>String(s).trim().toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').replace(/[.!?]$/,'');
 
-function badge(l){const p=prog[l.id];if(!p)return l.sample?'<span class="badge">Sample</span>':'<span class="badge">New</span>';
+function badge(l){const p=prog[l.id];if(l.skill==='speaking')return p?'<span class="badge done">Practised</span>':'';if(!p)return l.sample?'<span class="badge">Sample</span>':'<span class="badge">New</span>';
  return l.skill==='writing'?'<span class="badge done">Written</span>':`<span class="badge done">${p.score}/${p.total}</span>`}
 function renderTotals(){$('#tot').innerHTML=`Lessons done: <b>${Object.keys(prog).filter(k=>LESSONS.some(l=>l.id===k)).length}</b> / ${LESSONS.length}`}
 function renderTabs(){$('#tabs').innerHTML=SKILLS.map(s=>`<button class="tab" role="tab" id="tab-${s.id}" aria-selected="${s.id===skill}" data-s="${s.id}">${s.name}<small>${s.vi}</small></button>`).join('')}
 function renderList(){const ls=LESSONS.filter(l=>l.skill===skill);
- $('#list').innerHTML=ls.length?ls.map(l=>`<button class="les" data-l="${l.id}" aria-current="${cur&&cur.id===l.id}"><span>${esc(l.title)}</span>${badge(l)}</button>`).join(''):'<p class="intro">No lessons yet for this skill.</p>'}
+ $('#list').innerHTML=ls.length?ls.map(l=>`<button class="les" data-l="${l.id}" aria-current="${cur&&cur.id===l.id}"><span>${l.skill==='speaking'?esc(l.title.replace(/^Topic \d+\. Describe /,'').replace(/\.$/,'').replace(/^./,c=>c.toUpperCase()))+`<small>Topic ${l.id.split('-')[1]} · ${esc(l.theme)}</small>`:esc(l.title)}</span>${badge(l)}</button>`).join(''):'<p class="intro">No lessons yet for this skill.</p>'}
 
 function qHtml(q,i){
  if(q.type==='gap'){const parts=esc(q.q).split('___');
@@ -260,11 +292,19 @@ function qHtml(q,i){
  return `<li><p class="qt">${esc(q.q)}</p><div class="opts">${opts.map((o,j)=>`<button class="opt" data-i="${i}" data-j="${j}" aria-pressed="false">${esc(o)}</button>`).join('')}</div><p class="fb" id="fb${i}"></p></li>`}
 
 function renderLesson(){
- const l=cur,pg=$('#page');picks={};
+ const l=cur,pg=$('#page');picks={};stopTimer();stopRec();
  if(!l){pg.innerHTML='<p class="intro">Choose a lesson.</p>';return}
  const sk=SKILLS.find(s=>s.id===l.skill);
- let h=`<span class="kind">${sk.name} · B1</span><h2 class="title">${esc(l.title)}</h2>`;
- if(l.skill==='writing'){
+ let h=`<span class="kind">${sk.name}${l.part?' · '+esc(l.part):''} · B1</span><h2 class="title">${esc(l.title)}</h2>`;
+ if(l.skill==='speaking'){
+  h+=`<p class="intro">Theme ${l.themeNo}: ${esc(l.theme)}. Prepare for ${l.prep/60} minute, then speak for ${l.talk/60} minutes. Chuẩn bị ${l.prep/60} phút, nói ${l.talk/60} phút.</p>`;
+  h+=`<div class="spk"><div class="cue"><h3>You should say:</h3><ul>${l.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  h+=`<div class="clock" id="clock"><div class="t" id="time">${fmt(l.prep)}</div><p class="ph" id="phase">Ready</p><div class="btns"><button class="btn" id="prep">Prepare ${l.prep/60} min</button><button class="btn ghost" id="talk">Speak ${l.talk/60} min</button><button class="btn ghost" id="tstop">Stop</button></div></div></div>`;
+  h+=`<label for="notes" class="intro" style="display:block;margin-top:18px">Notes (key words only)</label><textarea id="notes" style="min-height:110px" placeholder="party, birthday, my cousin's house, BBQ, karaoke…">${esc((prog[l.id]&&prog[l.id].notes)||'')}</textarea>`;
+  h+=`<div class="rec"><button class="btn ghost" id="rec">● Record myself</button><span id="recMsg" class="intro" style="margin:0"></span></div><div id="play"></div>`;
+  h+=`<div class="bar"><button class="btn" id="donesp">I practised this topic</button><span class="score" id="spmsg"></span></div>`;
+  if(l.source)h+=`<p class="note">Source: ${esc(l.source)}</p>`;
+ }else if(l.skill==='writing'){
   h+=`<div class="text"><p><b>Task:</b> ${esc(l.prompt)}</p><p>Write ${l.minWords}–${l.maxWords} words.</p></div>`;
   if(l.words&&l.words.length)h+=`<p class="intro">Useful words:</p><div class="wordbank">${l.words.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;
   h+=`<label for="essay" class="intro" style="display:block">Your answer</label><textarea id="essay" placeholder="Start writing here…">${esc((prog[l.id]&&prog[l.id].text)||'')}</textarea><p class="wc" id="wc"></p>`;
@@ -302,6 +342,20 @@ function check(){const l=cur;let s=0;
 function speak(rate){try{const sy=window.speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(cur.script);u.lang='en-GB';u.rate=rate;
  const v=sy.getVoices().find(v=>/^en(-|_)(GB|US)/i.test(v.lang));if(v)u.voice=v;sy.speak(u)}catch(e){const b=$('#play');if(b)b.textContent='Audio not available on this device'}}
 
+const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+let tm=null;
+function stopTimer(){if(tm){clearInterval(tm);tm=null}}
+function runTimer(sec,label,next){stopTimer();let left=sec;const T=$('#time'),P=$('#phase'),C=$('#clock');if(!T)return;C.classList.remove('up');T.textContent=fmt(left);P.textContent=label;
+ tm=setInterval(()=>{left--;T.textContent=fmt(Math.max(left,0));if(left<=10)C.classList.add('up');if(left<=0){stopTimer();C.classList.remove('up');P.textContent=next?'Time to speak!':'Time is up. Well done!';if(next)next()}},1000)}
+let mr=null,chunks=[],stream=null;
+function stopRec(){try{if(mr&&mr.state!=='inactive')mr.stop()}catch(e){}}
+async function toggleRec(){const b=$('#rec'),m=$('#recMsg');
+ if(mr&&mr.state==='recording'){mr.stop();return}
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(stream);chunks=[];
+  mr.ondataavailable=e=>chunks.push(e.data);
+  mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const url=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||'audio/webm'}));const pl=$('#play');if(pl){pl.innerHTML='';const a=document.createElement('audio');a.controls=true;a.src=url;pl.appendChild(a)}if($('#rec'))$('#rec').textContent='● Record again';if($('#recMsg'))$('#recMsg').textContent='Listen to yourself below. The recording stays on this device.'};
+  mr.start();b.textContent='■ Stop recording';m.textContent='Recording…'}
+ catch(e){m.textContent='Recording is not available here. Allow the microphone, or practise with the timer only.'}}
 function go(id){const l=LESSONS.find(x=>x.id===id);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
  if(l){cur=l;skill=l.skill}else{cur=LESSONS.find(x=>x.skill===skill)||null}
  renderTabs();renderList();renderLesson()}
@@ -316,6 +370,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.id==='play')speak(.95);
  if(t.id==='slow')speak(.7);
  if(t.id==='stop'){try{speechSynthesis.cancel()}catch(e){}}
+ if(t.id==='prep')runTimer(cur.prep,'Preparing… make notes',()=>runTimer(cur.talk,'Speaking…'));
+ if(t.id==='talk')runTimer(cur.talk,'Speaking…');
+ if(t.id==='tstop'){stopTimer();$('#phase').textContent='Stopped';$('#clock').classList.remove('up')}
+ if(t.id==='rec')toggleRec();
+ if(t.id==='donesp'){prog[cur.id]={done:1,notes:$('#notes').value,score:0,total:0};save();$('#spmsg').textContent='Great! Saved.';renderList();renderTotals()}
  if(t.id==='saveW'){prog[cur.id]={text:$('#essay').value,score:0,total:0};save();$('#wmsg').textContent='Saved in this browser.';renderList();renderTotals()}
  if(t.id==='showM'){const m=$('#model');m.hidden=!m.hidden;t.textContent=m.hidden?'Show model answer':'Hide model answer'}
 });
