@@ -116,6 +116,7 @@ textarea:focus{outline:2px solid var(--blue)}
 .sample details p{margin:8px 0 0}
 .les small{display:block;font-size:13px;color:var(--mute)}
 @media(max-width:820px){.spk{grid-template-columns:minmax(0,1fr)}}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.parts[hidden]{display:none}
 .view main{grid-template-columns:minmax(0,1fr)}.view aside{display:none}
 #saveBar{position:fixed;z-index:20;display:flex;gap:4px;background:var(--ink);color:var(--bg);border-radius:12px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #saveBar[hidden]{display:none}
@@ -229,6 +230,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13p
 <main>
   <aside>
     <h2 id="listHead">Lessons</h2>
+    <div class="parts" id="parts" hidden></div>
     <div class="list" id="list"></div>
   </aside>
   <section class="page" id="page" aria-live="polite"></section>
@@ -392,7 +394,9 @@ function badge(l){const p=prog[l.id];if(l.skill==='speaking')return p?'<span cla
  return l.skill==='writing'?'<span class="badge done">Written</span>':`<span class="badge done">${p.score}/${p.total}</span>`}
 function renderTotals(){$('#tot').innerHTML=`Lessons done: <b>${Object.keys(prog).filter(k=>LESSONS.some(l=>l.id===k)).length}</b> / ${LESSONS.length}`}
 function renderTabs(){$('#tabs').innerHTML=SKILLS.map(s=>`<button class="tab" role="tab" id="tab-${s.id}" aria-selected="${s.id===skill}" data-tab="${s.id}">${s.name}<small>${s.vi}</small></button>`).join('')}
-function renderList(){const ls=LESSONS.filter(l=>l.skill===skill);
+let spPart='Part 1';
+function renderList(){if(cur&&cur.skill==='speaking')spPart=cur.part;const ls=LESSONS.filter(l=>l.skill===skill&&(skill!=='speaking'||l.part===spPart));
+ $('#parts').innerHTML=skill==='speaking'?['Part 1','Part 2'].map(x=>`<button class="btn ${x===spPart?'':'ghost'}" type="button" data-part="${x}" aria-pressed="${x===spPart}">${x}</button>`).join(''):'';$('#parts').hidden=skill!=='speaking';
  $('#list').innerHTML=ls.length?ls.map(l=>`<button class="les" data-l="${l.id}" aria-current="${cur&&cur.id===l.id}"><span>${l.skill==='speaking'&&l.part==='Part 1'?esc(l.title.replace('Part 1: ',''))+`<small>Part 1 · ${l.items.length} questions</small>`:l.skill==='speaking'?esc(l.title.replace(/^Topic \d+\. Describe /,'').replace(/\.$/,'').replace(/^./,c=>c.toUpperCase()))+`<small>Part 2 · Topic ${l.id.split('-')[1]} · ${esc(l.theme)}</small>`:esc(l.title)}</span>${badge(l)}</button>`).join(''):'<p class="intro">No lessons yet for this skill.</p>'}
 
 function qHtml(q,i){
@@ -405,12 +409,12 @@ function renderLesson(){
  const l=cur,pg=$('#page');picks={};SAY={};stopTimer();stopRec();
  if(!l){pg.innerHTML='<p class="intro">Choose a lesson.</p>';return}
  const sk=SKILLS.find(s=>s.id===l.skill);
- let h=`<span class="kind">${sk.name}${l.part?' · '+esc(l.part):''} · B1</span><h2 class="title">${esc(l.title)}</h2>`;
+ let h=`<span class="kind">${sk.name}${l.part?' '+esc(l.part):''} · B1</span><h2 class="title">${esc(l.title)}</h2>`;
  if(l.skill==='speaking'&&l.part==='Part 1'){
   const ans=(prog[l.id]&&prog[l.id].ans)||[];
-  h+=`<p class="intro">Listen to each question and answer aloud in 2 to 4 sentences (about 20 to 30 seconds). Then press "I've answered" to hear a sample answer. Trả lời trước, sau đó nghe câu trả lời mẫu.</p><ol class="qs">`;
+  h+=`<p class="intro">Listen to each question. You can't see it, just like in the real test. Answer aloud in 2 to 4 sentences (about 20 to 30 seconds). If you don't understand, listen again: the question appears after the 3rd time. Then press "Sample answer". Nghe câu hỏi và trả lời. Câu hỏi hiện ra sau lần nghe thứ 3.</p><ol class="qs">`;
   h+=l.items.map((it,i)=>{const k=l.id+'-'+i;SAY[k]=it.model;SAY['q'+k]=it.q.replace(/\(.*?\)/g,'');const done=ans.includes(i);
-   return `<li><p class="qt p1">Question ${it.no}. ${esc(it.q)}</p><div class="rec" style="margin:0"><button class="btn ghost" data-say="q${k}" data-rate=".95">▶ Hear the question</button><button class="btn ghost" data-rec="${k}">● Record my answer</button><button class="btn" data-ans="${i}">I've answered</button><span class="intro" id="recMsg-${k}" style="margin:0"></span></div><div id="recPlay-${k}"></div>${sampleHtml(k,it.model,done)}</li>`}).join('')+'</ol>';
+   return `<li><p class="qt p1">Question ${it.no}. <span class="qhid" id="qtext-${k}" ${(LIS[k]||0)>=3?'':'hidden'}>${esc(it.q)}</span><span class="qmask" ${(LIS[k]||0)>=3?'hidden':''}>Listen to the question</span></p><div class="rec" style="margin:0"><button class="btn ghost" data-qlisten="${k}">${qlLabel(k)}</button><button class="btn ghost" data-rec="${k}">● Record my answer</button><button class="btn" data-ans="${i}">Sample answer</button><span class="intro" id="recMsg-${k}" style="margin:0"></span></div><div id="recPlay-${k}"></div>${sampleHtml(k,it.model,done)}</li>`}).join('')+'</ol>';
  }else if(l.skill==='speaking'){
   const k=l.id;SAY[k]=l.model||'';const done=!!(prog[l.id]&&prog[l.id].done);
   h+=`<p class="intro">Theme ${l.themeNo}: ${esc(l.theme)}. Prepare for ${l.prep/60} minute, then speak for ${l.talk/60} minutes. Chuẩn bị ${l.prep/60} phút, nói ${l.talk/60} phút.</p>`;
@@ -418,7 +422,7 @@ function renderLesson(){
   h+=`<div class="clock" id="clock"><div class="t" id="time">${fmt(l.prep)}</div><p class="ph" id="phase">Ready</p><div class="btns"><button class="btn" id="prep">Prepare ${l.prep/60} min</button><button class="btn ghost" id="talk">Speak ${l.talk/60} min</button><button class="btn ghost" id="tstop">Stop</button></div></div></div>`;
   h+=`<label for="notes" class="intro" style="display:block;margin-top:18px">Notes (key words only)</label><textarea id="notes" style="min-height:110px" placeholder="party, birthday, my cousin's house, BBQ, karaoke…">${esc((prog[l.id]&&prog[l.id].notes)||'')}</textarea>`;
   h+=`<div class="rec"><button class="btn ghost" data-rec="${k}">● Record myself</button><span id="recMsg-${k}" class="intro" style="margin:0"></span></div><div id="recPlay-${k}"></div>`;
-  h+=`<div class="bar"><button class="btn" id="donesp">I've finished speaking</button><span class="score" id="spmsg"></span></div>`;
+  h+=`<div class="bar"><button class="btn" id="donesp">Sample answer</button><span class="score" id="spmsg"></span></div>`;
   if(l.model)h+=sampleHtml(k,l.model,done);
   if(l.source)h+=`<p class="note">Source: ${esc(l.source)}</p>`;
  }else if(l.skill==='writing'){
@@ -457,7 +461,8 @@ function check(){const l=cur;let s=0;
  $('#score').innerHTML=`Score: <mark>${s} / ${t}</mark>${s===t?' Excellent!':s>=t*.6?' Good work!':' Keep practising!'}`;
  renderList();renderTotals()}
 
-let SAY={};
+let SAY={},LIS={};
+const qlLabel=k=>{const n=LIS[k]||0;return n===0?'▶ Listen to the question':n<3?`▶ Listen again (${n}/3)`:'▶ Listen again'};
 function sampleHtml(k,txt,open){return `<div class="sample" id="sample-${k}" ${open?'':'hidden'}><p class="sh">Sample answer (B1)</p><div class="listen"><button class="btn" data-say="${k}" data-rate=".9">▶ Listen</button><button class="btn ghost" data-say="${k}" data-rate=".7">Listen slowly</button><button class="btn ghost" data-stop="1">Stop</button></div><details><summary>Show the text</summary><p class="savable">${esc(txt)}</p></details></div>`}
 function reveal(k){const e=$('#sample-'+CSS.escape(k));if(e)e.hidden=false}
 function speak(rate,text){try{const sy=window.speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(text||cur.script);u.lang='en-GB';u.rate=rate;
@@ -467,7 +472,7 @@ const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 let tm=null;
 function stopTimer(){if(tm){clearInterval(tm);tm=null}}
 function runTimer(sec,label,next){stopTimer();let left=sec;const T=$('#time'),P=$('#phase'),C=$('#clock');if(!T)return;C.classList.remove('up');T.textContent=fmt(left);P.textContent=label;
- tm=setInterval(()=>{left--;T.textContent=fmt(Math.max(left,0));if(left<=10)C.classList.add('up');if(left<=0){stopTimer();C.classList.remove('up');P.textContent=next?'Time to speak!':'Time is up. Well done!';if(next)next();else markDone(cur.id)}},1000)}
+ tm=setInterval(()=>{left--;T.textContent=fmt(Math.max(left,0));if(left<=10)C.classList.add('up');if(left<=0){stopTimer();C.classList.remove('up');P.textContent=next?'Time to speak!':'Time is up. Well done!';if(next)next();else markDone(cur.id,false)}},1000)}
 let mr=null,chunks=[],stream=null;
 function stopRec(){try{if(mr&&mr.state!=='inactive')mr.stop()}catch(e){}}
 async function toggleRec(k){const b=document.querySelector(`[data-rec="${CSS.escape(k)}"]`),m=$('#recMsg-'+CSS.escape(k));
@@ -475,10 +480,10 @@ async function toggleRec(k){const b=document.querySelector(`[data-rec="${CSS.esc
  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(stream);mr.key=k;mr.btn=b;chunks=[];const rec=mr;
   rec.ondataavailable=e=>chunks.push(e.data);
   rec.onstop=()=>{rec.stream.getTracks().forEach(t=>t.stop());const url=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||'audio/webm'}));const pl=$('#recPlay-'+CSS.escape(rec.key));if(pl&&pl.isConnected){pl.innerHTML='';const a=document.createElement('audio');a.controls=true;a.src=url;pl.appendChild(a)}
-   if(rec.btn&&rec.btn.isConnected)rec.btn.textContent='● Record again';const mm=$('#recMsg-'+CSS.escape(rec.key));if(mm)mm.textContent='Listen to yourself, then to the sample.';markDone(rec.key)};
+   if(rec.btn&&rec.btn.isConnected)rec.btn.textContent='● Record again';const mm=$('#recMsg-'+CSS.escape(rec.key));if(mm)mm.textContent='Listen to yourself, then press Sample answer.';markDone(rec.key,false)};
   rec.start();if(b)b.textContent='■ Stop recording';if(m)m.textContent='Recording…'}
  catch(e){if(m)m.textContent='Recording is not available here. Answer aloud, then press the button.'}}
-function markDone(k){if(!cur||cur.skill!=='speaking'||!(k===cur.id||k.startsWith(cur.id+'-')))return;reveal(k);const p=prog[cur.id]||{done:1,score:0,total:0};p.done=1;
+function markDone(k,show=true){if(!cur||cur.skill!=='speaking'||!(k===cur.id||k.startsWith(cur.id+'-')))return;if(show)reveal(k);const p=prog[cur.id]||{done:1,score:0,total:0};p.done=1;
  if(cur.part==='Part 1'){const i=+k.split('-').pop();p.ans=[...new Set([...(p.ans||[]),i])]}else if($('#notes'))p.notes=$('#notes').value;
  prog[cur.id]=p;save();renderList();renderTotals()}
 function go(id){const l=LESSONS.find(x=>x.id===id);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}hideSaveBar();
@@ -597,13 +602,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.id==='tstop'){stopTimer();$('#phase').textContent='Stopped';$('#clock').classList.remove('up')}
  if(t.dataset.rec)toggleRec(t.dataset.rec);
  if(t.dataset.say)speak(+t.dataset.rate||.9,SAY[t.dataset.say]);
+ if(t.dataset.qlisten){const k=t.dataset.qlisten;LIS[k]=(LIS[k]||0)+1;speak(.9,SAY['q'+k]);t.textContent=qlLabel(k);if(LIS[k]>=3){const q=$('#qtext-'+CSS.escape(k));if(q&&q.hidden){q.hidden=false;q.nextElementSibling.hidden=true}}}
+ if(t.dataset.part){const f=LESSONS.find(x=>x.skill==='speaking'&&x.part===t.dataset.part);if(f)location.hash=f.id;return}
  if(t.dataset.bmode){bmode=t.dataset.bmode;renderBank()}
  if(t.dataset.bf){bfilter=t.dataset.bf;renderBank()}
  if(t.dataset.wsay)speak(.9,t.dataset.wsay);
  if(t.dataset.wdel){if(t.dataset.sure){loadBank();bank=bank.filter(x=>x.id!==t.dataset.wdel);saveBank();renderBank()}else{t.dataset.sure=1;t.textContent='Sure? Delete';t.classList.remove('ghost')}}
  if(t.dataset.stop){try{speechSynthesis.cancel()}catch(e){}}
  if(t.dataset.ans)markDone(cur.id+'-'+t.dataset.ans);
- if(t.id==='donesp'){stopTimer();markDone(cur.id);$('#spmsg').textContent='Well done! Now listen to the sample answer.'}
+ if(t.id==='donesp'){stopTimer();markDone(cur.id);$('#spmsg').textContent=''}
  if(t.id==='saveW'){prog[cur.id]={text:$('#essay').value,score:0,total:0};save();$('#wmsg').textContent='Saved in this browser.';renderList();renderTotals()}
  if(t.id==='showM'){const m=$('#model');m.hidden=!m.hidden;t.textContent=m.hidden?'Show model answer':'Hide model answer'}
 });
