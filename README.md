@@ -16,7 +16,9 @@ Question types:
 - `gap`: `{type:'gap', q: 'text with ___', answer: ['accepted', 'answers'], explain}`
 
 Listening lessons use `script` (read aloud by the browser voice) or `audio` (a link to an mp3 file in this repository).
-Speaking lessons (Part 2) use `part`, `theme`, `themeNo`, `title`, `points` (You should say), `source`, `prep` and `talk` (seconds).
+Speaking Part 1 lessons use `part:'Part 1'`, `title` and `items` (`{no, q, model}`).
+Speaking Part 2 lessons use `part:'Part 2'`, `theme`, `themeNo`, `title`, `points` (You should say), `model` (sample answer), `source`, `prep` and `talk` (seconds).
+Students hear the sample answer (browser voice) only after they answer, record, or finish the timer.
 Writing lessons use `prompt`, `minWords`, `maxWords`, `words`, `checklist` and `model`.
 
 The class password is stored as a SHA-256 hash in `PASS_HASH`. This is a light gate for a class, not real security: the site's files are public.
