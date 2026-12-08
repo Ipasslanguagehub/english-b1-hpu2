@@ -25,3 +25,7 @@ The class password is stored as a SHA-256 hash in `PASS_HASH`. This is a light g
 
 ## Publishing
 Settings → Pages → Deploy from branch `main`, folder `/ (root)`.
+
+## Pronunciation and My words
+- Pronunciation (`pron.js`, `pron-data.js`, `minpairs.js`) is adapted from the ielts-class (L19 · L20) site: 41 sounds with words, phrases and sentences checked by the browser's speech recognition (Chrome or Edge), minimal pairs with a listen-and-choose game, and videos. Edit sounds in `pron-data.js` and pairs in `minpairs.js`.
+- My words: students tap any word in a reading text, transcript or sample answer and press **+ Save**, or add their own words. Includes flashcards (spaced review) and a meaning quiz. Saved on the device under the student's name. Missing Vietnamese meanings are looked up automatically (MyMemory).
