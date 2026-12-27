@@ -201,8 +201,11 @@ textarea:focus{outline:2px solid var(--blue)}
 #pPairs .btn.sm{padding:4px 12px}
 footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13px;color:var(--mute)}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:16px}.list{display:flex;overflow-x:auto;padding-bottom:4px}.les{flex:none;width:auto;max-width:260px}aside h2{display:none}}
+@media(min-width:821px){.list.long{max-height:calc(100vh - 150px);overflow-y:auto;padding-right:6px}aside:has(.long){position:sticky;top:12px}}
 @media(prefers-reduced-motion:no-preference){.page{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 </style>
+<link rel="stylesheet" href="listening/listen-extras.css">
+<link rel="stylesheet" href="listening/listening-tests.css">
 <script src="eye.js" defer></script>
 </head>
 <body>
@@ -237,6 +240,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13p
   <section class="page" id="page" aria-live="polite"></section>
 </main>
 <footer>Lessons marked "Sample" are example exercises; your teacher will add the course materials here. Your scores are saved on this device, under your name.</footer>
+<script src="listening/listening-tests.js"></script>
 <script>
 {
 /* ===== CONTENT: add teacher materials here. One object per lesson. =====
@@ -245,6 +249,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13p
                    tf  {q, answer:true|false, explain}
                    gap {q with ___ , answer:[accepted strings], explain}
    reading: text (paragraphs separated by blank lines)
+   listening tests: part (LPARTS), test:true; the questions are in listening/ (see README)
    listening: script (read aloud by the browser voice) and optional audio (mp3 data/URL)
    speaking Part 1: part:'Part 1', title, items[{no, q, model}]
    speaking Part 2: model (sample answer), part, theme, themeNo, title, points[] (You should say), source, prep and talk seconds
@@ -376,6 +381,13 @@ Best wishes,
 Hoa`}
 ];
 /* ===== END CONTENT ===== */
+/* Listening tests from the L19-L20 site: listening/listening-data.js (B1) and listening/ket/testNN.json (New KET) */
+const LPARTS=['B1 tests','New KET tests'];
+const range=(n,f)=>Array.from({length:n},(_,i)=>f(i+1));
+LESSONS.splice(LESSONS.findIndex(l=>l.skill==='listening'),0,
+ ...range(32,n=>({id:'b1-test-'+n,skill:'listening',part:LPARTS[0],test:true,title:'B1 Test '+n})),
+ ...range(44,n=>({id:'ket-test-'+n,skill:'listening',part:LPARTS[1],test:true,title:'KET Test '+n})));
+const PARTS={speaking:['Part 1','Part 2'],listening:LPARTS};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -395,10 +407,13 @@ function badge(l){const p=prog[l.id];if(l.skill==='speaking')return p?'<span cla
  return l.skill==='writing'?'<span class="badge done">Written</span>':`<span class="badge done">${p.score}/${p.total}</span>`}
 function renderTotals(){$('#tot').innerHTML=`Lessons done: <b>${Object.keys(prog).filter(k=>LESSONS.some(l=>l.id===k)).length}</b> / ${LESSONS.length}`}
 function renderTabs(){$('#tabs').innerHTML=SKILLS.map(s=>`<button class="tab" role="tab" id="tab-${s.id}" aria-selected="${s.id===skill}" data-tab="${s.id}">${s.name}<small>${s.vi}</small></button>`).join('')}
-let spPart='Part 1';
-function renderList(){if(cur&&cur.skill==='speaking')spPart=cur.part;const ls=LESSONS.filter(l=>l.skill===skill&&(skill!=='speaking'||l.part===spPart));
- $('#parts').innerHTML=skill==='speaking'?['Part 1','Part 2'].map(x=>`<button class="btn ${x===spPart?'':'ghost'}" type="button" data-part="${x}" aria-pressed="${x===spPart}">${x}</button>`).join(''):'';$('#parts').hidden=skill!=='speaking';
- $('#list').innerHTML=ls.length?ls.map(l=>`<button class="les" data-l="${l.id}" aria-current="${cur&&cur.id===l.id}"><span>${l.skill==='speaking'&&l.part==='Part 1'?esc(l.title.replace('Part 1: ',''))+`<small>Part 1 · ${l.items.length} questions</small>`:l.skill==='speaking'?esc(l.title.replace(/^Topic \d+\. Describe /,'').replace(/\.$/,'').replace(/^./,c=>c.toUpperCase()))+`<small>Part 2 · Topic ${l.id.split('-')[1]} · ${esc(l.theme)}</small>`:esc(l.title)}</span>${badge(l)}</button>`).join(''):'<p class="intro">No lessons yet for this skill.</p>'}
+const partNow={speaking:'Part 1',listening:LPARTS[0]};
+const partOf=l=>l.part||(PARTS[l.skill]||[])[0];
+function renderList(){const ps=PARTS[skill];if(cur&&PARTS[cur.skill])partNow[cur.skill]=partOf(cur);const ls=LESSONS.filter(l=>l.skill===skill&&(!ps||partOf(l)===partNow[skill]));
+ $('#parts').innerHTML=ps?ps.map(x=>`<button class="btn ${x===partNow[skill]?'':'ghost'}" type="button" data-part="${x}" aria-pressed="${x===partNow[skill]}">${x}</button>`).join(''):'';$('#parts').hidden=!ps;
+ $('#list').classList.toggle('long',skill==='listening');
+ $('#list').innerHTML=ls.length?ls.map(l=>`<button class="les" data-l="${l.id}" aria-current="${cur&&cur.id===l.id}"><span>${l.skill==='speaking'&&l.part==='Part 1'?esc(l.title.replace('Part 1: ',''))+`<small>Part 1 · ${l.items.length} questions</small>`:l.skill==='speaking'?esc(l.title.replace(/^Topic \d+\. Describe /,'').replace(/\.$/,'').replace(/^./,c=>c.toUpperCase()))+`<small>Part 2 · Topic ${l.id.split('-')[1]} · ${esc(l.theme)}</small>`:esc(l.title)}</span>${badge(l)}</button>`).join(''):'<p class="intro">No lessons yet for this skill.</p>';
+ const on=$('#list [aria-current=true]'),L=$('#list');if(on){const a=on.getBoundingClientRect(),b=L.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)L.scrollTop+=a.top-b.top-60;if(a.left<b.left||a.right>b.right)L.scrollLeft+=a.left-b.left-16}}
 
 function qHtml(q,i){
  if(q.type==='gap'){const parts=esc(q.q).split('___');
@@ -410,7 +425,7 @@ function renderLesson(){
  const l=cur,pg=$('#page');picks={};SAY={};stopTimer();stopRec();
  if(!l){pg.innerHTML='<p class="intro">Choose a lesson.</p>';return}
  const sk=SKILLS.find(s=>s.id===l.skill);
- let h=`<span class="kind">${sk.name}${l.part?' '+esc(l.part):''} · B1</span><h2 class="title">${esc(l.title)}</h2>`;
+ let h=`<span class="kind">${sk.name}${l.test?'':l.part?' '+esc(l.part):''} · ${l.part===LPARTS[1]?'A2 Key (KET)':'B1'}</span><h2 class="title">${esc(l.title)}</h2>`;
  if(l.skill==='speaking'&&l.part==='Part 1'){
   const ans=(prog[l.id]&&prog[l.id].ans)||[];
   h+=`<p class="intro">Listen to each question. You can't see it, just like in the real test. Answer aloud in 2 to 4 sentences (about 20 to 30 seconds). If you don't understand, listen again: the question appears after the 3rd time. Then press "Sample answer". Nghe câu hỏi và trả lời. Câu hỏi hiện ra sau lần nghe thứ 3.</p><ol class="qs">`;
@@ -432,6 +447,8 @@ function renderLesson(){
   h+=`<label for="essay" class="intro" style="display:block">Your answer</label><textarea id="essay" placeholder="Start writing here…">${esc((prog[l.id]&&prog[l.id].text)||'')}</textarea><p class="wc" id="wc"></p>`;
   h+=`<p class="intro">Before you finish, check:</p><ul class="check">${l.checklist.map((c,i)=>`<li><label><input type="checkbox" id="c${i}">${esc(c)}</label></li>`).join('')}</ul>`;
   h+=`<div class="bar"><button class="btn" id="saveW">Save my writing</button><button class="btn ghost" id="showM">Show model answer</button><span class="score" id="wmsg"></span></div><div id="model" hidden><div class="text savable" style="margin-top:18px">${paras(l.model)}</div></div>`;
+ }else if(l.test){
+  h+=`<p class="intro">Listen to each part twice and answer. For each choice, write the key information you heard. Then check the part to see the answers, do the dictation and open the audioscript. Nghe mỗi phần hai lần, trả lời rồi bấm Check để xem đáp án.</p><div id="ltest"></div>`;
  }else{
   if(l.intro)h+=`<p class="intro">${esc(l.intro)}</p>`;
   if(l.text)h+=`<div class="text savable">${paras(l.text)}</div>`;
@@ -445,7 +462,12 @@ function renderLesson(){
  if(l.sample)h+=`<p class="note">Sample exercise. Your teacher will replace it with course material.</p>`;
  pg.innerHTML=h;
  if(l.skill==='writing'){updateWc()}
+ if(l.test)openTest(l)
 }
+function openTest(l){ListeningTests.open({el:$('#ltest'),id:l.id,user,
+ onDone:(s,t)=>{prog[l.id]={score:prog[l.id]?Math.max(prog[l.id].score,s):s,total:t};save();renderList();renderTotals()},
+ hasWord:w=>{loadBank();return bank.some(x=>wnorm(x.word)===wnorm(w))},
+ addWord:x=>{if(addWord(x.word,x.vi,x.example,x.topic)){bank[0].skill='Listening';saveBank()}}})}
 function updateWc(){const t=$('#essay');if(!t)return;const n=(t.value.match(/\b[\w'’-]+\b/g)||[]).length;const l=cur;
  const ok=n>=l.minWords&&n<=l.maxWords;$('#wc').innerHTML=`Words: <b class="${n?ok?'ok':'bad':''}">${n}</b> (aim for ${l.minWords}–${l.maxWords})`}
 
@@ -487,7 +509,7 @@ async function toggleRec(k){const b=document.querySelector(`[data-rec="${CSS.esc
 function markDone(k,show=true){if(!cur||cur.skill!=='speaking'||!(k===cur.id||k.startsWith(cur.id+'-')))return;if(show)reveal(k);const p=prog[cur.id]||{done:1,score:0,total:0};p.done=1;
  if(cur.part==='Part 1'){const i=+k.split('-').pop();p.ans=[...new Set([...(p.ans||[]),i])]}else if($('#notes'))p.notes=$('#notes').value;
  prog[cur.id]=p;save();renderList();renderTotals()}
-function go(id){const l=LESSONS.find(x=>x.id===id);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}hideSaveBar();
+function go(id){const l=LESSONS.find(x=>x.id===id);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}hideSaveBar();if(window.ListeningTests)ListeningTests.stop();
  const sk=SKILLS.find(x=>x.id===skill);
  if(!l&&sk&&sk.view){cur=null;stopTimer();stopRec();renderTabs();document.body.classList.add('view');renderView();return}
  document.body.classList.remove('view');
@@ -604,7 +626,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.rec)toggleRec(t.dataset.rec);
  if(t.dataset.say)speak(+t.dataset.rate||.9,SAY[t.dataset.say]);
  if(t.dataset.qlisten){const k=t.dataset.qlisten;LIS[k]=(LIS[k]||0)+1;speak(.9,SAY['q'+k]);t.textContent=qlLabel(k);if(LIS[k]>=3){const q=$('#qtext-'+CSS.escape(k));if(q&&q.hidden){q.hidden=false;q.nextElementSibling.hidden=true}}}
- if(t.dataset.part){const f=LESSONS.find(x=>x.skill==='speaking'&&x.part===t.dataset.part);if(f)location.hash=f.id;return}
+ if(t.dataset.part){const f=LESSONS.find(x=>x.skill===skill&&x.part===t.dataset.part);if(f)location.hash=f.id;return}
  if(t.dataset.bmode){bmode=t.dataset.bmode;renderBank()}
  if(t.dataset.bf){bfilter=t.dataset.bf;renderBank()}
  if(t.dataset.wsay)speak(.9,t.dataset.wsay);
