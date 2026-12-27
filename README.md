@@ -23,6 +23,14 @@ Writing lessons use `prompt`, `minWords`, `maxWords`, `words`, `checklist` and `
 
 The class password is stored as a SHA-256 hash in `PASS_HASH`. This is a light gate for a class, not real security: the site's files are public.
 
+## Listening tests
+The Listening tab has B1 Tests 1–32 and the New KET Listening tests 1–44 (A2), copied from the ielts-class (L19 · L20) site into `listening/`.
+- `listening-data.js`: the B1 tests. `ket/testNN.json`: one file for each KET test (read by `ket.js`).
+- `listening-vocab.js` and `listening-dictation.js`: words and dictation phrases. The dictation of the KET tests is in their own files.
+- `listening-tests.js` and `listening-tests.css`: the page. `listen-*.js` are the vocabulary and dictation tools from the L19 · L20 site.
+- Recordings and pictures play from englishpracticetest.net; the word sounds play from the ielts-class site (or the browser voice).
+- Answers and scores are saved on the student's device only. They are not sent to the teacher.
+
 ## Publishing
 Settings → Pages → Deploy from branch `main`, folder `/ (root)`.
 

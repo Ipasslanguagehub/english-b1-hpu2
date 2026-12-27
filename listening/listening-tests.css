@@ -1,0 +1,62 @@
+/* Listening tests page (listening-tests.js) in this site's colours */
+.ltest{--card:var(--paper);--soft:var(--mute);--line:var(--rule);--tint:var(--blue2);--coral:var(--red);--green:var(--grn);container-type:inline-size}
+.ltest [hidden]{display:none!important}
+.ltest .lend:not(:empty){background:var(--grnBg);border:1.5px solid var(--grn);border-radius:12px;padding:10px 16px;margin:0 0 16px}
+.ltest .pill{border:1.5px solid var(--blue);background:var(--paper);color:var(--blue);border-radius:10px;padding:6px 14px;min-height:40px;cursor:pointer}
+.ltest .lnav .pill.go{color:light-dark(#fff,#0f1530)}
+.lpart{border-top:2px solid var(--blue);padding:16px 0 26px;scroll-margin-top:8px}
+.lpart>h3{font-size:22px;line-height:1.2;margin:0 0 10px;color:var(--blue)}
+.lpart>h3 small{font-size:15px;font-weight:400;color:var(--mute);margin-left:6px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.pleft{background:var(--blue2);border-radius:12px;padding:12px 14px;position:sticky;top:0;z-index:3}
+.ltest .instr{font-size:15px;margin:0 0 8px}
+.ltest .player{display:block;width:100%;margin:0 0 8px}
+.pbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.spd{font-size:14px}.spd select{border:1.5px solid var(--rule);border-radius:8px;background:var(--paper);min-height:36px}
+.pright{display:grid;gap:14px}
+.lq{padding:14px 16px;border-radius:12px;background:var(--bg);border:1.5px solid var(--rule)}
+.lqh{display:flex;gap:10px;align-items:baseline;margin:0 0 10px}
+.lqn,.gn{font-weight:700;color:var(--blue)}
+.stem{margin:0;font-weight:500}.ctx{margin:0 0 4px;font-size:15px;color:var(--mute)}
+.ltest .mark{font-weight:700;margin-left:auto;white-space:nowrap}.ltest .mark.ok{color:var(--grn)}.ltest .mark.no{color:var(--red)}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pics label{position:relative;display:block;border:3px solid var(--rule);border-radius:12px;overflow:hidden;cursor:pointer;background:#fff}
+.pics img{display:block;width:100%;height:auto;min-height:60px}
+.pics b{position:absolute;left:5px;top:5px;background:#1f3fbf;color:#fff;border-radius:6px;padding:0 8px}
+.pics input,.abc input{position:absolute;opacity:0;pointer-events:none}
+.pics label:has(input:checked){border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.abc{display:grid;gap:8px}.abc.row{display:flex;flex-wrap:wrap}
+.abc label{position:relative;display:flex;gap:10px;border:1.5px solid var(--rule);background:var(--paper);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+.abc label b{color:var(--blue)}
+.abc label:has(input:checked){border-color:var(--blue);background:var(--blue2);box-shadow:0 0 0 1px var(--blue)}
+.pics label:has(input:focus-visible),.abc label:has(input:focus-visible){outline:3px solid var(--hi);outline-offset:2px}
+.lq.miss .pics label,.lq.miss .abc label,.gapw.miss .lgap,.ltest textarea.miss{border-color:var(--red)}
+.lq.right .pics label:has(input:checked),.lq.right .abc label:has(input:checked){border-color:var(--grn);background:var(--grnBg);box-shadow:none}
+.lq.wrong .pics label:has(input:checked),.lq.wrong .abc label:has(input:checked){border-color:var(--red);background:var(--redBg);box-shadow:none}
+.pchecked .pics label,.pchecked .abc label{cursor:default}
+.ltest textarea.why{min-height:52px;margin-top:10px;padding:8px 12px;border-radius:10px}
+.explain:not(:empty){margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--blue2);font-size:15px}
+.notes{border:1.5px solid var(--rule);border-radius:12px;background:var(--bg);padding:8px 16px}
+.notes h3{font-size:18px;margin:8px 0}.notes p{margin:10px 0}
+.gapw{display:inline-flex;gap:6px;align-items:baseline;max-width:100%}
+.lgap{border:0;border-bottom:2px solid var(--blue);background:transparent;padding:4px 6px;min-height:40px;width:170px;font-size:16px}
+.lgap:focus{outline:none;background:var(--blue2)}
+.gapw.right .lgap{border-color:var(--grn);color:var(--grn)}.gapw.wrong .lgap{border-color:var(--red);color:var(--red)}
+.partbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px}
+.pmsg,.lmsg{font-weight:500;color:var(--red)}
+.ltest .locked{color:var(--mute);font-size:14px;margin:10px 0 0}
+.ltest .lvsec.card{width:auto;background:none;border:2px solid var(--rule);padding:16px 18px;margin:0 0 16px}
+.ltest .lvsec h2{font-size:22px}
+.ltest .lvsec.card .btn{width:auto;margin-top:0}
+.ltest .lvflag,.ltest .ldin{font-family:inherit}
+/* the player stays beside the questions when there is room; on phones it stays at the top */
+@container (min-width:680px){
+  .pgrid{grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:18px}
+  .pleft{top:10px}
+}
+@container (max-width:679px){
+  .pgrid>.pleft,.pgrid>.lvbox,.pgrid>.pright{grid-column:1;grid-row:auto}
+  .pleft{top:0;box-shadow:0 8px 10px -8px rgba(0,0,0,.3)}
+  .pics{gap:6px}
+}
+.onepic{display:block;width:100%;max-width:560px;height:auto;margin:0 0 10px;border-radius:12px;background:#fff}

@@ -1,0 +1,66 @@
+/* Listening: 📚 vocabulary box / list / quiz and ✍️ dictation (listen-vocab.js, listen-dictation.js, listen-extras.js).
+   The .lv… and .ld… rules are the same as on the ieltsmsdung082026 site. */
+.lvsec .note,.lvoc .note,.ldict .note{font-size:14px;color:var(--soft)}
+.lvsec .btn,.lvoc .btn,.ldict .btn{padding:9px 16px;font-size:16px;border:0}
+.lvsec .btn.ghost,.lvoc .btn.ghost,.ldict .btn.ghost{color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.lvsec .btn.sm,.lvoc .btn.sm,.ldict .btn.sm{padding:4px 10px;font-size:14px;border-radius:10px}
+.lvsec .colh{font:600 22px Lexend,system-ui,sans-serif;margin:0 0 12px;color:var(--blue)}
+.lnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.lnav .pill{border:2px solid transparent}.lnav .pill.go{background:var(--blue);color:#fff}
+.hwnote{background:light-dark(#fff3c4,#3b3413);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-weight:700}
+.lopt{text-align:left;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;font-size:15.5px;cursor:pointer}
+.lopt b{display:inline-block;width:22px;color:var(--blue)}
+.kscript{font-size:15px}.kscript p{margin:6px 0}
+.lvoc{margin-top:12px;border:2px solid var(--line);border-radius:18px;padding:10px 14px;background:var(--card)}
+.lvoc>summary{cursor:pointer;font:600 18px Lexend,system-ui,sans-serif;color:var(--blue)}
+.lvoc h4{margin:10px 0 6px;font:600 15.5px Lexend,system-ui,sans-serif}
+.lvtip{margin:4px 0 0}
+.lvchips{display:flex;flex-wrap:wrap;gap:6px}
+.lvchip{border:2px solid var(--line);background:var(--tint);color:var(--ink);border-radius:999px;padding:4px 12px;font:600 15.5px Lexend,system-ui,sans-serif;cursor:pointer}
+.lvchip:hover{border-color:var(--blue)}.lvchip.seen{border-color:var(--green)}.lvchip.saved::after{content:" ★";color:light-dark(#b87900,#ffd84d)}
+.lvchip.on{background:var(--blue);border-color:var(--blue);color:#fff}.lvchip.on.saved::after{color:#ffd84d}
+.lvcard{margin-top:10px;border:2px solid var(--blue);border-radius:14px;padding:10px 12px}
+.lvcard p{margin:6px 0 0;font-size:15.5px}
+.lvhead{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.lvw{font:600 19px Lexend,system-ui,sans-serif;color:var(--blue)}.lvipa{color:var(--soft)}.lvvi{font-weight:700}.lvex{font-style:italic;color:var(--soft)}
+.lvnav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:8px}
+.lvfoot,.lvbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lvsave.on{color:light-dark(#8a5a00,#ffd84d);border-color:#e0b84a}
+.lvall h4.lvpart{margin:20px 0 4px;font:600 21px Lexend,system-ui,sans-serif;color:var(--blue)}
+.lvall h5{margin:10px 0 6px;font:600 15.5px Lexend,system-ui,sans-serif}
+.lvbar{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+.lvfilter{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lvf{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font:600 15px Lexend,system-ui,sans-serif;cursor:pointer}.lvf.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.lvlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:8px}
+.lvrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;border:2px solid var(--line);border-radius:14px;padding:9px 11px;font-size:15.5px;line-height:1.45}
+.lvmini{border:0;background:none;cursor:pointer;font-size:14px;padding:0 4px}
+.lvflag{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:1px 10px;margin-top:4px;font:400 15.5px Lexend,system-ui,sans-serif;cursor:pointer;text-align:left}.lvflag:hover{border-color:var(--blue)}
+.lvquiz{max-width:720px;margin:0 auto}
+.lvprog{height:8px;border-radius:8px;background:var(--tint);margin:10px 0;overflow:hidden}.lvprog span{display:block;height:100%;background:var(--green)}
+.lvq{background:var(--tint);border-radius:18px;padding:14px 18px;text-align:center}.lvq p{margin:4px 0}.lvask{font:600 20px/1.4 Lexend,system-ui,sans-serif}
+.lvopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin:12px 0}.lvopts .lopt{padding:11px 14px;font-size:17px}
+.lopt.lvok{border-color:var(--green);background:light-dark(#e2f6e8,#1d3a2a)}.lopt.lvno{border-color:var(--coral);background:light-dark(#fff3f3,#3a1d22)}
+.ldict{margin-top:12px;border:2px solid var(--blue);border-radius:18px;padding:12px 16px;background:var(--card)}
+.ldict h3{margin:0 0 4px;font:600 20px Lexend,system-ui,sans-serif;color:var(--blue)}
+.ldict .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ldict [data-ldcheck]:disabled{display:none}
+.ldict h4{margin:14px 0 6px;font:600 17px Lexend,system-ui,sans-serif}
+.ldscript{margin:10px 0;padding:8px 14px;border-radius:14px;background:var(--tint);line-height:2}
+.ldgap{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%;vertical-align:middle;line-height:1.4;margin:2px 0}
+.ldn{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font:600 13px Lexend,system-ui,sans-serif}
+.ldhear{border:2px solid var(--line);background:var(--card);border-radius:10px;min-width:38px;height:34px;font-size:16px;cursor:pointer}
+.ldhear:hover{border-color:var(--blue)}.ldhear.on{background:var(--blue);border-color:var(--blue)}
+.ldin{font:600 16px Lexend,system-ui,sans-serif;max-width:100%;box-sizing:border-box;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.ldin:focus{outline:none;border-color:var(--blue)}
+.ldgap.ok .ldin{border-color:var(--green)}.ldgap.no .ldin{border-color:var(--coral)}
+.ldfb{font-size:15px;font-weight:700}.ldgap.ok .ldfb{color:var(--green)}.ldgap.no .ldfb{color:var(--coral)}
+.ldkey ol{margin:0;padding-left:26px}.ldkey li{margin:0 0 12px}
+.ldrow{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.ldp{font:600 18px Lexend,system-ui,sans-serif;color:var(--blue)}.ldvi{font-weight:700}
+.ldkey p{margin:4px 0 0}.ldsay>span:first-of-type{font-weight:700}
+/* where it goes on this page: under the player on computers, between the player and the questions on phones */
+.pgrid>.lvbox{grid-column:1;grid-row:2}
+.pgrid>.lvbox .lvoc{margin-top:0}
+.pgrid>.pleft{grid-column:1;grid-row:1}
+.pgrid>.qwrap,.pgrid>.pright{grid-column:2;grid-row:1/span 2}
+.pgrid{grid-template-rows:auto 1fr}
+.lvcard,.ldgap{scroll-margin:90px}
