@@ -4,6 +4,7 @@
 //       a part can also have done = this part is checked (its dictation opens before Submit); byPart = the page has a Check button for every part
 //       id = test · pid = its name in listening-vocab.js · done = submitted · items = the 5 dictation phrases
 //       nav, section, vocab, dict, text = the elements to fill (text = the full audioscript)
+//       freeText = the transcript opens when the part is checked, without the dictation · showDict(k) = called before going to the dictation of part k
 //   X.go('vocab' | 'dictation')  – homework links …#<test>/vocab and …#<test>/dictation
 //   X.restore(id, dict)          – dictation work saved in the class sheet (state.dict); fills only the parts not started on this device
 //   X.forget(id)                 – "Redo from the beginning"
@@ -67,6 +68,7 @@
     }
     function text(k){
       const p = T.parts[k], open = ready(k) && (!has(p) || checked(k) || peek);
+      if(T.freeText){ p.text.innerHTML = ready(k) ? `<div class="transcript"><h4>📜 Full transcript – Part ${k + 1}</h4>${p.script}</div>` : '<p class="locked">🔒 The answers, the dictation and the full transcript open after you check this part.</p>'; return; }
       p.text.innerHTML = open ? `<details class="script"><summary>📜 Audioscript – Part ${k + 1}</summary>${p.script}</details>`
         : ready(k) ? '<p class="locked">🔒 The full audioscript opens after you check the dictation.</p>'
         : `<p class="locked">🔒 The answers${has(p) ? ', the ✍️ listening dictation' : ''} and the audioscript open after you ${T.byPart ? 'check this part' : 'submit'}.</p>`;
@@ -94,7 +96,7 @@
       if(what === 'vocab'){ if(!T.section.querySelector('[data-xpage]')) section(true); topOf(T.section.firstElementChild); }
       else if(what === 'dictation'){
         const D = T.parts.map((p, k) => k).filter(k => has(T.parts[k])), O = D.filter(k => ready(k)), k = O.find(k => !checked(k)) ?? O[0];
-        if(k !== undefined){ const el = T.parts[k].dict; window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 10, behavior: 'smooth'}); }
+        if(k !== undefined){ T.showDict && T.showDict(k); const el = T.parts[k].dict; window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 10, behavior: 'smooth'}); }
         else { T.nav.querySelector('.hwnote') || T.nav.insertAdjacentHTML('beforeend', `<p class="hwnote">✍️ The listening dictation opens under each part after you ${T.byPart ? 'do that part and check it' : 'do this test and press Submit'}.</p>`); T.nav.scrollIntoView({block: 'start', behavior: 'smooth'}); }
       }
     }
