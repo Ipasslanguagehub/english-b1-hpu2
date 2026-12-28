@@ -205,7 +205,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13p
 @media(prefers-reduced-motion:no-preference){.page{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 </style>
 <link rel="stylesheet" href="listening/listen-extras.css">
-<link rel="stylesheet" href="listening/listening-tests.css">
+<link rel="stylesheet" href="listening/listening-tests.css?v=2">
 <script src="eye.js" defer></script>
 </head>
 <body>
@@ -240,7 +240,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13p
   <section class="page" id="page" aria-live="polite"></section>
 </main>
 <footer>Lessons marked "Sample" are example exercises; your teacher will add the course materials here. Your scores are saved on this device, under your name.</footer>
-<script src="listening/listening-tests.js"></script>
+<script src="listening/listening-tests.js?v=2"></script>
 <script>
 {
 /* ===== CONTENT: add teacher materials here. One object per lesson. =====
@@ -381,12 +381,12 @@ Best wishes,
 Hoa`}
 ];
 /* ===== END CONTENT ===== */
-/* Listening tests from the L19-L20 site: listening/listening-data.js (B1) and listening/ket/testNN.json (New KET) */
-const LPARTS=['B1 tests','New KET tests'];
+/* Listening tests from the L19-L20 site: listening/listening-data.js (B1) and listening/ket/testNN.json (A2) */
+const LPARTS=['B1 Listening tests','A2 Listening tests'];
 const range=(n,f)=>Array.from({length:n},(_,i)=>f(i+1));
 LESSONS.splice(LESSONS.findIndex(l=>l.skill==='listening'),0,
- ...range(32,n=>({id:'b1-test-'+n,skill:'listening',part:LPARTS[0],test:true,title:'B1 Test '+n})),
- ...range(44,n=>({id:'ket-test-'+n,skill:'listening',part:LPARTS[1],test:true,title:'KET Test '+n})));
+ ...range(32,n=>({id:'b1-test-'+n,skill:'listening',part:LPARTS[0],test:true,title:'B1 Listening Test '+n})),
+ ...range(44,n=>({id:'ket-test-'+n,skill:'listening',part:LPARTS[1],test:true,title:'A2 Listening Test '+n})));
 const PARTS={speaking:['Part 1','Part 2'],listening:LPARTS};
 
 const $=s=>document.querySelector(s);
@@ -425,7 +425,7 @@ function renderLesson(){
  const l=cur,pg=$('#page');picks={};SAY={};stopTimer();stopRec();
  if(!l){pg.innerHTML='<p class="intro">Choose a lesson.</p>';return}
  const sk=SKILLS.find(s=>s.id===l.skill);
- let h=`<span class="kind">${sk.name}${l.test?'':l.part?' '+esc(l.part):''} · ${l.part===LPARTS[1]?'A2 Key (KET)':'B1'}</span><h2 class="title">${esc(l.title)}</h2>`;
+ let h=`<span class="kind">${sk.name}${l.test?'':l.part?' '+esc(l.part):''} · ${l.part===LPARTS[1]?'A2':'B1'}</span><h2 class="title">${esc(l.title)}</h2>`;
  if(l.skill==='speaking'&&l.part==='Part 1'){
   const ans=(prog[l.id]&&prog[l.id].ans)||[];
   h+=`<p class="intro">Listen to each question. You can't see it, just like in the real test. Answer aloud in 2 to 4 sentences (about 20 to 30 seconds). If you don't understand, listen again: the question appears after the 3rd time. Then press "Sample answer". Nghe câu hỏi và trả lời. Câu hỏi hiện ra sau lần nghe thứ 3.</p><ol class="qs">`;
@@ -448,7 +448,7 @@ function renderLesson(){
   h+=`<p class="intro">Before you finish, check:</p><ul class="check">${l.checklist.map((c,i)=>`<li><label><input type="checkbox" id="c${i}">${esc(c)}</label></li>`).join('')}</ul>`;
   h+=`<div class="bar"><button class="btn" id="saveW">Save my writing</button><button class="btn ghost" id="showM">Show model answer</button><span class="score" id="wmsg"></span></div><div id="model" hidden><div class="text savable" style="margin-top:18px">${paras(l.model)}</div></div>`;
  }else if(l.test){
-  h+=`<p class="intro">Listen to each part twice and answer. For each choice, write the key information you heard. Then check the part to see the answers, do the dictation and open the audioscript. Nghe mỗi phần hai lần, trả lời rồi bấm Check để xem đáp án.</p><div id="ltest"></div>`;
+  h+=`<p class="intro">Listen to each part twice and answer. Then check the part to see the answers, and choose the dictation or the full transcript. Nghe mỗi phần hai lần, trả lời rồi bấm Check để xem đáp án. Sau đó chọn nghe chép chính tả hoặc xem toàn bộ lời thoại.</p><div id="ltest"></div>`;
  }else{
   if(l.intro)h+=`<p class="intro">${esc(l.intro)}</p>`;
   if(l.text)h+=`<div class="text savable">${paras(l.text)}</div>`;
