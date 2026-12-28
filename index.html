@@ -144,6 +144,7 @@ textarea:focus{outline:2px solid var(--blue)}
 .fcrow{display:flex;gap:10px;justify-content:center;margin-top:12px}
 .opt:disabled{cursor:default}
 #pronView{--card:var(--paper);--soft:var(--mute);--line:var(--rule);--warm:light-dark(#fff6c7,#2b2a1a);--tint:var(--blue2);--coral:var(--red);--green:var(--grn)}
+#pronView [hidden]{display:none!important}
 #pronView .note{font-size:14px;color:var(--mute)}
 .bad-demo{color:var(--red)}
 .two-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px;align-items:start}
@@ -241,6 +242,11 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13p
 </main>
 <footer>Lessons marked "Sample" are example exercises; your teacher will add the course materials here. Your scores are saved on this device, under your name.</footer>
 <script src="listening/listening-tests.js?v=2"></script>
+<script src="say-list.js?v=2"></script>
+<script src="say.js?v=2"></script>
+<script src="pron-data.js?v=2"></script>
+<script src="minpairs.js?v=2"></script>
+<script src="pron.js?v=2"></script>
 <script>
 {
 /* ===== CONTENT: add teacher materials here. One object per lesson. =====
@@ -509,7 +515,7 @@ async function toggleRec(k){const b=document.querySelector(`[data-rec="${CSS.esc
 function markDone(k,show=true){if(!cur||cur.skill!=='speaking'||!(k===cur.id||k.startsWith(cur.id+'-')))return;if(show)reveal(k);const p=prog[cur.id]||{done:1,score:0,total:0};p.done=1;
  if(cur.part==='Part 1'){const i=+k.split('-').pop();p.ans=[...new Set([...(p.ans||[]),i])]}else if($('#notes'))p.notes=$('#notes').value;
  prog[cur.id]=p;save();renderList();renderTotals()}
-function go(id){const l=LESSONS.find(x=>x.id===id);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}hideSaveBar();if(window.ListeningTests)ListeningTests.stop();
+function go(id){const l=LESSONS.find(x=>x.id===id);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(window.PronSay)PronSay.stop();hideSaveBar();if(window.ListeningTests)ListeningTests.stop();
  const sk=SKILLS.find(x=>x.id===skill);
  if(!l&&sk&&sk.view){cur=null;stopTimer();stopRec();renderTabs();document.body.classList.add('view');renderView();return}
  document.body.classList.remove('view');
@@ -522,7 +528,7 @@ function renderView(){const pg=$('#page');
   <div id="pPractice" class="two-side"><div class="left"><p class="note" style="margin:0 0 10px">Choose a sound. Press 🔊 to listen, then 🎤 and read aloud. Words the app could not hear clearly turn <b class="bad-demo">red</b>: listen and try again. Use Chrome or Edge.</p><div id="soundPick"></div><div id="soundHead"></div></div><div class="right" id="soundBox"></div></div>
   <div id="pPairs" hidden></div>
   <div id="pVideos" hidden>${VIDEOS}</div></div>`;
-  if(window.initPron)initPron(user);if(window.initMinPairs)initMinPairs();
+  if(window.initPron)initPron(user);if(window.initMinPairs)initMinPairs(user);
   document.querySelectorAll('#pronView [data-pt]').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('#pronView [data-pt]').forEach(x=>x.classList.toggle('ghost',x!==b))));
  }else if(skill==='words')renderBank();
 }
@@ -651,8 +657,5 @@ $('#logout').addEventListener('click',()=>{user='';try{localStorage.removeItem(U
 if(user)start();else{showLogin();route()}
 }
 </script>
-<script src="pron-data.js"></script>
-<script src="minpairs.js"></script>
-<script src="pron.js"></script>
 </body>
 </html>

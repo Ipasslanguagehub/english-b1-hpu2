@@ -60,7 +60,8 @@ window.initPron = function(user){
     const q = v => (/natural|neural/i.test(v.name)?10:/online|enhanced|premium/i.test(v.name)?7:/google/i.test(v.name)?5:0) + (/en[-_]us/i.test(v.lang)?2:0);
     return vs.sort((a,b)=>q(b)-q(a))[0] || null;
   }
-  function speak(t, rate){ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); const v = enVoice(); if(v){u.voice=v;u.lang=v.lang;} else u.lang='en-US'; u.rate = rate||0.9; speechSynthesis.speak(u); }
+  function speak(t, rate){ if(!PronSay.play(t, {rate: (rate||0.9)/0.9, fail: () => deviceSpeak(t, rate)})) deviceSpeak(t, rate); }
+  function deviceSpeak(t, rate){ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); const v = enVoice(); if(v){u.voice=v;u.lang=v.lang;} else u.lang='en-US'; u.rate = rate||0.9; speechSynthesis.speak(u); }
 
   // ---- drawing ----
   const items = s => [...s.words.map(t=>['w',t]), ...s.phrases.map(t=>['p',t]), ...s.sentences.map(t=>['s',t])];
@@ -111,7 +112,7 @@ window.initPron = function(user){
   function stopRec(){ if(active){ const a = active; active = null; try{ a.rec.abort(); }catch(e){} if(a.vrec) a.vrec.cancel(); clearTimeout(a.timer); a.btn.classList.remove('rec'); a.btn.textContent = '🎤'; } }
   function record(box){
     if(!SR){ box.querySelector('.pres').innerHTML = 'Please use Google Chrome or Microsoft Edge.'; return; }
-    if(window.speechSynthesis) speechSynthesis.cancel();
+    PronSay.stop(); if(window.speechSynthesis) speechSynthesis.cancel();
     const btn = box.querySelector('[data-a=rec]');
     if(active && active.box === box){ active.rec.stop(); return; }
     stopRec();
@@ -153,7 +154,7 @@ window.initPron = function(user){
   });
   document.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => {
     document.querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', x===b));
-    $('pPractice').hidden = b.dataset.pt!=='practice'; $('pVideos').hidden = b.dataset.pt!=='videos'; $('pPairs').hidden = b.dataset.pt!=='pairs'; stopRec();
+    $('pPractice').hidden = b.dataset.pt!=='practice'; $('pVideos').hidden = b.dataset.pt!=='videos'; $('pPairs').hidden = b.dataset.pt!=='pairs'; stopRec(); PronSay.stop();
   });
   drawPicker(); drawSound();
   // progress from another device arrived

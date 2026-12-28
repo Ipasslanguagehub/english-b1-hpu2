@@ -54,18 +54,30 @@ window.MIN_PAIRS = [
  practice:["Why is the white bike outside?","This bike is mine, not my brother's.","Write the right date on the plate."]}
 ];
 
-window.initMinPairs = function(){
+window.initMinPairs = function(user){
   const SETS = window.MIN_PAIRS || []; const box = document.getElementById('pPairs'); if(!SETS.length || !box) return;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-  const BEST = 'mp_best_v1';
+  const who = String(user||'').toLowerCase();
+  const BEST = 'b1hpu2.pairs.best.v1.' + who;   // each student's best scores (kept after logging out)
   let best = {}; try{ best = JSON.parse(store.get(BEST)||'{}'); }catch(e){}
+  // the last finished game of each set: {qs: [{o: [a, b], ans, pick}], score, t} – shown when the student comes back
+  const LAST = 'b1hpu2.pairs.last.v1.' + who;
+  let last = {}; try{ last = JSON.parse(store.get(LAST)||'{}') || {}; }catch(e){}
+  function lastHTML(L){
+    const n = L.score, of = L.qs.length, day = new Date(L.t).toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+    return `<div class="pitem mp-game"><p style="margin:0;font:600 22px Fredoka,sans-serif">${n===of?'🏆':n>=of*.8?'🎉':n>=of/2?'👍':'🔁'} ${n} / ${of}</p>
+      <p class="note" style="margin:0">✅ Done on ${day}. Your answers are saved here.${best[cur.id]>n ? ` Best: ${best[cur.id]}/10.` : ''}</p>
+      <ol style="margin:0;padding-left:24px;text-align:left">${L.qs.map(q => `<li>${q.pick===q.ans ? '✅ '+esc(q.o[q.ans]) : '❌ You chose <b>'+esc(q.o[q.pick])+'</b> → <b>'+esc(q.o[q.ans])+'</b>'} <button type="button" data-say="${esc(q.o[q.ans])}" title="Listen">🔊</button></li>`).join('')}</ol>
+      <div><button class="btn" type="button" data-g="start">🔁 Redo from the beginning</button></div></div>`;
+  }
   function voice(){
     const vs = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^en[-_]/i.test(v.lang));
     const q = v => (/natural|neural/i.test(v.name)?10:/online|enhanced|premium/i.test(v.name)?7:/google/i.test(v.name)?5:0) + (/en[-_]us/i.test(v.lang)?2:0);
     return vs.sort((a,b)=>q(b)-q(a))[0] || null;
   }
-  function speak(t, rate){ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); const v = voice(); if(v){u.voice=v;u.lang=v.lang;} else u.lang='en-US'; u.rate = rate||0.85; speechSynthesis.speak(u); }
+  function speak(t, rate){ if(!PronSay.play(t, {rate: (rate||0.85)/0.85, fail: () => deviceSpeak(t, rate)})) deviceSpeak(t, rate); }
+  function deviceSpeak(t, rate){ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); const v = voice(); if(v){u.voice=v;u.lang=v.lang;} else u.lang='en-US'; u.rate = rate||0.85; speechSynthesis.speak(u); }
   let cur = SETS[0], game = null;
   const label = s => s.a === '–' ? 'Final sounds' : `/${s.a}/ – /${s.b}/`;
 
@@ -90,11 +102,9 @@ window.initMinPairs = function(){
     game = {qs: items.slice(0,10).map(it => ({...it, ans: Math.random()<.5?0:1})), i:0, score:0, picked:null};
   }
   function gameHTML(){
-    if(!game) return `<div class="pitem mp-game"><p style="margin:0">You will hear 10 words or sentences. Choose the one you hear.</p><div><button class="btn" type="button" data-g="start">▶ Start</button>${best[cur.id]!=null?` <span class="note">Best: ${best[cur.id]}/10</span>`:''}</div></div>`;
-    if(game.i >= game.qs.length){
-      const n = game.score;
-      return `<div class="pitem mp-game"><p style="margin:0;font:600 22px Fredoka,sans-serif">${n===10?'🏆':n>=8?'🎉':n>=5?'👍':'🔁'} ${n} / 10</p><p class="note" style="margin:0">${n>=8?'Great listening!':'Listen to the word pairs below, then try again.'}</p><div><button class="btn" type="button" data-g="start">Play again</button></div></div>`;
-    }
+    if(!game && last[cur.id]) return lastHTML(last[cur.id]);
+    if(!game) return `<div class="pitem mp-game"><p style="margin:0">You will hear ${Math.min(10, cur.pairs.length + cur.sentences.length)} words or sentences. Choose the one you hear.</p><div><button class="btn" type="button" data-g="start">▶ Start</button>${best[cur.id]!=null?` <span class="note">Best: ${best[cur.id]}/10</span>`:''}</div></div>`;
+    if(game.i >= game.qs.length) return lastHTML(last[cur.id]);
     const q = game.qs[game.i], done = game.picked!==null;
     return `<div class="pitem mp-game"><div class="prow"><span class="note">Question ${game.i+1} of ${game.qs.length} · Score ${game.score}</span><span class="pbtns"><button type="button" data-g="play" title="Listen again">🔊 Listen</button><button type="button" data-g="slow" title="Listen slowly">🐢</button></span></div>
       <div class="mp-opts">${q.opts.map((o,k)=>{ const cls = !done ? '' : k===q.ans ? ' right' : k===game.picked ? ' wrong' : '';
@@ -111,9 +121,10 @@ window.initMinPairs = function(){
     if(b.dataset.g === 'start'){ newGame(); draw(); setTimeout(()=>playQ(), 300); return; }
     if(b.dataset.g === 'play'){ playQ(); return; }
     if(b.dataset.g === 'slow'){ playQ(.55); return; }
-    if(b.dataset.pick){ if(game.picked!==null) return; game.picked = +b.dataset.pick; if(game.picked===game.qs[game.i].ans) game.score++; draw(); return; }
+    if(b.dataset.pick){ if(game.picked!==null) return; game.picked = game.qs[game.i].pick = +b.dataset.pick; if(game.picked===game.qs[game.i].ans) game.score++; draw(); return; }
     if(b.dataset.g === 'next'){ game.i++; game.picked = null;
-      if(game.i >= game.qs.length){ if(!(best[cur.id] >= game.score)){ best[cur.id] = game.score; store.set(BEST, JSON.stringify(best)); } }
+      if(game.i >= game.qs.length){ if(!(best[cur.id] >= game.score)){ best[cur.id] = game.score; store.set(BEST, JSON.stringify(best)); }
+        last[cur.id] = {qs: game.qs.map(q => ({o: q.opts, ans: q.ans, pick: q.pick})), score: game.score, t: new Date().toISOString()}; store.set(LAST, JSON.stringify(last)); }
       draw(); if(game.i < game.qs.length) setTimeout(()=>playQ(), 250); return; }
   });
   draw();

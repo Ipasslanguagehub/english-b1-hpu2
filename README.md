@@ -37,4 +37,5 @@ Settings → Pages → Deploy from branch `main`, folder `/ (root)`.
 
 ## Pronunciation and My words
 - Pronunciation (`pron.js`, `pron-data.js`, `minpairs.js`) is adapted from the ielts-class (L19 · L20) site: 41 sounds with words, phrases and sentences checked by the browser's speech recognition (Chrome or Edge), minimal pairs with a listen-and-choose game, and videos. Edit sounds in `pron-data.js` and pairs in `minpairs.js`.
+- The 🔊 buttons in Pronunciation play recordings from `audio/say/` (`say.js`, listed in `say-list.js`), so they work on devices without an English voice. A new or changed word has no recording and uses the browser voice. To add one, open the site, run `PronSay.name('the text')` in the browser console, save the mp3 as `audio/say/<name>.mp3` and add the name to `say-list.js`.
 - My words: students tap any word in a reading text, transcript or sample answer and press **+ Save**, or add their own words. Includes flashcards (spaced review) and a meaning quiz. Saved on the device under the student's name. Missing Vietnamese meanings are looked up automatically (MyMemory).
