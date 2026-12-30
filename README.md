@@ -1,4 +1,4 @@
-# B1 English Practice (HPU2)
+# English B1 - Ms.Dung's Classes (HPU2)
 
 A simple practice site for students at CEFR B1 level: Reading, Listening, Grammar, Vocabulary, Speaking and Writing.
 
